@@ -1,0 +1,10 @@
+id: REQ-0015
+name: Go straight to round break
+area: workout
+description: >-
+  During work, the host must be able to jump to the round break. That action counts the round
+  as abandoned and leaves the completed count unchanged.
+rationale: >-
+  The summary distinguishes ending a round early from reaching the end of the scheduled rotation.
+decisions:
+  - DEC-0007

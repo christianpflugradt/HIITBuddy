@@ -1,0 +1,11 @@
+id: DEC-0005
+name: Rotate stations across people and rounds
+context: >-
+  Each active person needs a station at every interval, and each round should cover the
+  selected stations.
+decision: >-
+  Use cyclic assignment offsets for participant and interval positions, and rotate the
+  starting station between rounds when the circuit has multiple stations.
+rationale: >-
+  Participant offsets avoid simultaneous collisions, interval offsets cover the stations, and
+  round offsets vary where the rotation starts.

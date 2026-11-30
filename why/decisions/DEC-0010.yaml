@@ -1,0 +1,9 @@
+id: DEC-0010
+name: Defer reloads during workouts
+context: >-
+  The workout state is held in memory and an update-triggered page reload can discard it.
+decision: >-
+  Preserve the current workout and its summary when a new service worker takes control. Use the
+  updated app on the next load instead of reloading either screen.
+rationale: >-
+  The host’s active timer and progress take priority over refreshing an already open session.

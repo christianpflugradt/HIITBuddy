@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HIITBuddy version 1 workout setup payload",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "people",
+    "exercises",
+    "timer",
+    "selectedExerciseIds"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "people": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/person"
+      }
+    },
+    "exercises": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/exercise"
+      }
+    },
+    "timer": {
+      "$ref": "#/$defs/timer"
+    },
+    "selectedExerciseIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/nonBlank"
+      }
+    },
+    "ui": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "theme": {
+          "enum": [
+            "system",
+            "light",
+            "dark"
+          ]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nonBlank": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "person": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "active"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/nonBlank"
+        },
+        "name": {
+          "$ref": "#/$defs/nonBlank",
+          "maxLength": 40
+        },
+        "active": {
+          "type": "boolean"
+        }
+      }
+    },
+    "exercise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "iconId",
+        "builtIn",
+        "selected"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/nonBlank"
+        },
+        "name": {
+          "$ref": "#/$defs/nonBlank",
+          "maxLength": 48
+        },
+        "iconId": {
+          "$ref": "#/$defs/nonBlank"
+        },
+        "builtIn": {
+          "type": "boolean"
+        },
+        "selected": {
+          "type": "boolean"
+        }
+      }
+    },
+    "seconds": {
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 300
+    },
+    "timer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "getReadySeconds",
+        "workSeconds",
+        "intervalRestSeconds",
+        "roundBreakSeconds"
+      ],
+      "properties": {
+        "getReadySeconds": {
+          "$ref": "#/$defs/seconds"
+        },
+        "workSeconds": {
+          "$ref": "#/$defs/seconds"
+        },
+        "intervalRestSeconds": {
+          "$ref": "#/$defs/seconds"
+        },
+        "roundBreakSeconds": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 300,
+          "multipleOf": 30
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+id: REQ-0017
+name: Finish during a round break
+area: workout
+description: >-
+  The host must be able to finish a workout from a round break only. Finishing must stop the
+  countdown and open the summary.
+rationale: >-
+  Finishing at the round break gives the group a predictable point to end the session.

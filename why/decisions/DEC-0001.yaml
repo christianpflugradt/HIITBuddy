@@ -1,0 +1,10 @@
+id: DEC-0001
+name: Browser-only state
+context: >-
+  HIITBuddy is used by a host on a shared screen and setups need to move between devices.
+decision: >-
+  Keep configuration edits and session data in memory and use a copied URL to carry reusable
+  configuration.
+rationale: >-
+  A host can run and share a circuit without account setup, a database or persistent browser
+  workout storage.

@@ -1,0 +1,8 @@
+id: REQ-0005
+name: Custom exercises and icons
+area: setup
+description: >-
+  The host must be able to add, select, deselect and remove named custom exercises and choose
+  a bundled icon or Auto for each new custom exercise.
+rationale: >-
+  Hosts can include available equipment and recognize their custom stations at a glance.

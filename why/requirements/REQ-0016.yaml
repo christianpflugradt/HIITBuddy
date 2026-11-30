@@ -1,0 +1,9 @@
+id: REQ-0016
+name: Extend the current break
+area: workout
+description: >-
+  The host must be able to add 5, 10 or 20 seconds during interval rest, or 30 or 60 seconds
+  during a round break. Repeated extensions must cap the current phase at 300 total seconds
+  and leave the configured duration unchanged.
+rationale: >-
+  A group can take extra recovery as needed without changing future intervals.

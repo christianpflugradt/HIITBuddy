@@ -1,0 +1,10 @@
+id: REQ-0002
+name: Guided setup
+area: setup
+description: >-
+  The ordinary entry screen must offer New Workout, leading to a People, Exercises and Timer
+  flow. Hosts must be able to go back and forward without losing edits, copy the setup from
+  any step, and start from the Timer step.
+rationale: >-
+  A host can prepare a circuit on a touch display while seeing only the settings relevant to
+  the current step.

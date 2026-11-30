@@ -1,0 +1,40 @@
+id: COMP-0001
+name: Browser Experience
+purpose: >-
+  Presents setup and live training on the shared screen.
+scope:
+  - Renders screens and dialogs, manages browser interaction and connects screen transitions to the configuration and workout services.
+out_of_scope:
+  - description: Workout timing and rotation calculations.
+    owner: COMP-0003
+must_not:
+  - Change scheduling or timer rules in presentation code.
+files:
+  - src/main.ts
+  - src/styles.css
+depends_on:
+  - COMP-0002
+  - COMP-0003
+  - COMP-0004
+  - COMP-0005
+requirements:
+  - REQ-0001
+  - REQ-0002
+  - REQ-0003
+  - REQ-0005
+  - REQ-0006
+  - REQ-0008
+  - REQ-0009
+  - REQ-0014
+  - REQ-0015
+  - REQ-0016
+  - REQ-0017
+  - REQ-0018
+  - REQ-0019
+  - REQ-0020
+  - REQ-0021
+  - REQ-0023
+  - REQ-0024
+  - REQ-0025
+  - REQ-0026
+  - REQ-0027

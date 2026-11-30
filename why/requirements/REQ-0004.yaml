@@ -1,0 +1,11 @@
+id: REQ-0004
+name: Built-in station catalog
+area: setup
+description: >-
+  A fresh setup must offer SkiErg, Sled Push, Sled Pull, Burpee Broad Jumps, Rowing, Farmers
+  Carry, Sandbag Lunges and Wall Balls as deselected built-in stations. The host must be able
+  to select or deselect these stations without deleting them.
+rationale: >-
+  The host chooses the available stations for a circuit using a familiar HYROX starting catalog.
+decisions:
+  - DEC-0002

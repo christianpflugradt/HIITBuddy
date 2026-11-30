@@ -1,0 +1,11 @@
+id: REQ-0014
+name: Skip current exercise
+area: workout
+description: >-
+  During work, Skip Exercise must advance to interval rest when another station remains, or to
+  the round break when the current interval is the last scheduled station. Reaching the end
+  through this action counts as a completed round.
+rationale: >-
+  The host can shorten an individual effort and continue along the scheduled rotation.
+decisions:
+  - DEC-0007

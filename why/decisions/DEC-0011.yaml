@@ -1,0 +1,8 @@
+id: DEC-0011
+name: Keep shared URL values inert
+context: >-
+  A URL can be created by someone other than its recipient and carries fields used in the page.
+decision: >-
+  Treat all imported field values as data at browser rendering and interaction boundaries.
+rationale: >-
+  Opening a setup link must give the sender control of the circuit data only.

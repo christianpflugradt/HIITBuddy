@@ -1,0 +1,10 @@
+id: REQ-0026
+name: Unique automatic exercise icons
+area: workout
+description: >-
+  At workout start, each selected exercise using Auto must receive a concrete bundled icon
+  distinct from the icons of the other selected stations. Automatic resolution must leave the
+  reusable setup’s Auto choices intact.
+rationale: >-
+  Consistent, distinct icons during a session help participants identify stations without
+  committing future workouts to the same choices.

@@ -1,0 +1,11 @@
+id: REQ-0023
+name: Preserve an active workout across app updates
+area: delivery
+description: >-
+  Activation of a new service worker must not interrupt the current workout or discard its
+  in-memory progress or summary. If a change is detected during those screens, the updated app
+  must be available on the next load.
+rationale: >-
+  A deployment during a shared session must not stop the timer or lose the group’s round progress.
+decisions:
+  - DEC-0010

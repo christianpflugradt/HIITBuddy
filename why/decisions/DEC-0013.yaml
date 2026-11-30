@@ -1,0 +1,9 @@
+id: DEC-0013
+name: Recover missing icons without discarding the setup
+context: >-
+  A shared setup can reference an icon that the receiving app cannot render.
+decision: >-
+  Replace unavailable icon references with Auto when opening a valid shared setup.
+rationale: >-
+  Auto already supplies a bundled illustration at workout start, so the roster, exercises and
+  timing can remain usable even when a specific illustration is missing.

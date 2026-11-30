@@ -1,0 +1,30 @@
+id: COMP-0005
+name: Web Delivery
+purpose: >-
+  Builds and serves the installable browser application.
+scope:
+  - Owns the HTML shell, install metadata and assets, service worker behavior, generated asset names and static HTTP responses.
+out_of_scope:
+  - description: Browser screen behavior and service worker registration or reload handling.
+    owner: COMP-0001
+must_not:
+  - Add application-side workout storage or retain stale app assets in an offline cache.
+files:
+  - scripts/build.mjs
+  - scripts/serve.mjs
+  - src/index.html
+  - src/public/apple-touch-icon.png
+  - src/public/favicon-32.png
+  - src/public/favicon.ico
+  - src/public/favicon.svg
+  - src/public/icon-192.png
+  - src/public/icon-512.png
+  - src/public/icon.svg
+  - src/public/manifest.webmanifest
+  - src/public/service-worker.js
+depends_on:
+  - COMP-0001
+requirements:
+  - REQ-0001
+  - REQ-0021
+  - REQ-0022

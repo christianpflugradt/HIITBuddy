@@ -1,0 +1,11 @@
+id: REQ-0006
+name: Eligible circuit size
+area: setup
+description: >-
+  The app must allow a workout to start only with 1–12 active people and at least as many
+  selected stations as active people, with at most 20 selected stations. It must give the host
+  corrective feedback when these conditions fail.
+rationale: >-
+  Every active person needs an available station at each step without introducing waiting slots.
+decisions:
+  - DEC-0003

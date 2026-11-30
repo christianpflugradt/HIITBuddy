@@ -32,6 +32,7 @@ const createConfigWithPeople = () => {
   return config;
 };
 
+// @verifies REQ-0003, REQ-0011
 test("scheduler assigns unique exercises and covers every selected station per person", () => {
   const config = createConfigWithPeople();
   const selectedExercises = getSelectedExercises(config);
@@ -76,6 +77,7 @@ test("scheduler rejects more active people than selected exercises", () => {
   assert.throws(() => createAssignmentsForConfig(config, 0, 0), /less than or equal/);
 });
 
+// @verifies REQ-0012
 test("timer snapshot uses monotonic elapsed time and repeatable extensions", () => {
   const timer = createTimerState({
     startedAt: 1000,
@@ -106,6 +108,7 @@ test("timer snapshot uses monotonic elapsed time and repeatable extensions", () 
   assert.equal(getTimerSnapshot(capped, 1000).totalSeconds, 300);
 });
 
+// @verifies REQ-0013
 test("session advances through start, work, rest, completed round break, and next round", () => {
   const config = createConfigWithPeople();
   config.timer.getReadySeconds = 12;
@@ -144,6 +147,7 @@ test("session advances through start, work, rest, completed round break, and nex
   assert.equal(nextRound.intervalIndex, 0);
 });
 
+// @verifies REQ-0014
 test("session skip exercise goes to rest or completed round break", () => {
   const config = createConfigWithPeople();
   const initial = advanceAfterCountdown(createWorkoutSession(config, 0), 30_000);
@@ -163,6 +167,7 @@ test("session skip exercise goes to rest or completed round break", () => {
   assert.equal(roundBreak.abandonedRounds, 0);
 });
 
+// @verifies REQ-0015, REQ-0017
 test("session skip to round break records abandoned rounds and finish is only available there", () => {
   const config = createConfigWithPeople();
   const initial = advanceAfterCountdown(createWorkoutSession(config, 0), 30_000);
@@ -179,6 +184,7 @@ test("session skip to round break records abandoned rounds and finish is only av
   assert.equal(summary.finishedAt, 2_000);
 });
 
+// @verifies REQ-0016
 test("session extensions apply only to rest phases and phase completion honors added seconds", () => {
   const config = createConfigWithPeople();
   const initial = advanceAfterCountdown(createWorkoutSession(config, 0), 30_000);
@@ -199,6 +205,7 @@ test("session extensions apply only to rest phases and phase completion honors a
   assert.throws(() => extendCurrentPhase(initial, 5), /Only rest and round break/);
 });
 
+// @verifies REQ-0018
 test("round break assignment preview appears in the final 30 seconds or immediately for short breaks", () => {
   assert.equal(
     shouldShowRoundBreakAssignmentPreview({

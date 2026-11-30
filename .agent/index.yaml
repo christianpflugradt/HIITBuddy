@@ -1,8 +1,8 @@
 specification:
   product: HIITBuddy
   purpose: >
-    Product and implementation planning documents for a lightweight,
-    framework-free HIIT circuit training web app.
+    Historical product and implementation planning for HIITBuddy.
+    The agreed product specification now lives in why/README.md and its artifacts.
   app_language: English
   document_language: English
   last_updated: "2026-06-10"

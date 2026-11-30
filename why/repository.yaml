@@ -1,0 +1,19 @@
+repository:
+  alias: hiitbuddy
+  source: github:christianpflugradt/HIITBuddy
+linked:
+  - alias: why-spec
+    source: github:why-first/why
+code:
+  - src/**
+  - scripts/build.mjs
+  - scripts/serve.mjs
+tests:
+  - test/**/*.test.mjs
+  - scripts/layout-audit.mjs
+  - scripts/browser-verification.mjs
+  - .please/checks/**/test_*.py
+  - .github/scripts/test_*.py
+docs:
+  - README.md
+  - docs/**/*.md

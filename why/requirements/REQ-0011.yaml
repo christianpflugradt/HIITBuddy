@@ -1,0 +1,13 @@
+id: REQ-0011
+name: Unique and complete station rotation
+area: workout
+description: >-
+  Each scheduled work interval must assign each active person one selected station, with no
+  simultaneous duplicate stations. A full scheduled rotation must give each active person each
+  selected station exactly once.
+rationale: >-
+  A group can follow the display without manually allocating stations or resolving equipment
+  conflicts.
+decisions:
+  - DEC-0003
+  - DEC-0005

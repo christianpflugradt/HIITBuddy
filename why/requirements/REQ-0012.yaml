@@ -1,0 +1,10 @@
+id: REQ-0012
+name: Elapsed-time countdown
+area: workout
+description: >-
+  The displayed countdown must use elapsed monotonic time within the current phase and show
+  the remaining whole seconds rounded up until zero.
+rationale: >-
+  A delayed frame must not lengthen the countdown by the number of updates it missed.
+decisions:
+  - DEC-0006

@@ -1,0 +1,21 @@
+id: COMP-0004
+name: Exercise Icons
+purpose: >-
+  Supplies the exercise illustrations used to identify stations.
+scope:
+  - Owns the bundled catalog, lookup, rendering helpers and Auto selection for a workout.
+out_of_scope:
+  - description: Editing the reusable setup and choosing which exercises are in the rotation.
+    owner: COMP-0002
+must_not:
+  - Use raw illustration markup provided by an imported setup.
+files:
+  - src/icons/auto-icon-resolution.ts
+  - src/icons/icon-registry.ts
+  - src/icons/svg-icons.ts
+depends_on:
+  - COMP-0002
+requirements:
+  - REQ-0005
+  - REQ-0024
+  - REQ-0026

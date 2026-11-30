@@ -1,0 +1,8 @@
+id: REQ-0003
+name: Active roster and pool
+area: setup
+description: >-
+  The host must be able to add and remove people and move them between the active roster and
+  the pool. Pooled people must stay in the setup and be excluded from station assignments.
+rationale: >-
+  Hosts can reuse a group roster and set the lineup for each workout.

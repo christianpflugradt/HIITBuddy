@@ -1,0 +1,13 @@
+id: REQ-0019
+name: Training display layout
+area: display
+description: >-
+  The live screen must make the phase and countdown prominent and pair each visible
+  participant name with its station name and icon. Assignment layout must adapt to viewport
+  size and the number of people, including stacked cards for two people on wide displays and a
+  compact list on phones.
+rationale: >-
+  Participants on a shared display need to identify the current timing and station pairing
+  quickly.
+decisions:
+  - DEC-0008

@@ -70,6 +70,7 @@ const createWorkoutUrl = (participantCount) => {
   return createShareUrl(config, rootUrl);
 };
 
+// @verifies REQ-0019
 const cases = [
   {
     id: "phone-2",

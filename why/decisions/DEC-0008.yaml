@@ -1,0 +1,11 @@
+id: DEC-0008
+name: Prioritize the shared training display
+context: >-
+  HIITBuddy is primarily viewed at a distance on a landscape tablet, with phones as a
+  secondary use case.
+decision: >-
+  Choose assignment arrangements by viewport and participant count and keep the timer and
+  assignment pairings visually dominant.
+rationale: >-
+  Participant and exercise labels need horizontal reading space, and the best arrangement
+  changes with the number of visible assignments.

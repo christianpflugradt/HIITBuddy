@@ -1,0 +1,9 @@
+id: DEC-0003
+name: Require an available station for every participant
+context: >-
+  Two participants cannot use the same station in the same circuit step.
+decision: >-
+  Block workout start when active participants outnumber selected stations. Do not add waiting
+  slots.
+rationale: >-
+  Each participant can move directly to an assigned station on every work interval.

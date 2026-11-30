@@ -1,0 +1,10 @@
+id: DEC-0002
+name: Use the HYROX workout stations
+context: >-
+  HIITBuddy starts with a familiar catalog for circuit hosts.
+decision: >-
+  Include the eight HYROX workout stations and omit running from the built-in set. Start with
+  all stations deselected.
+rationale: >-
+  The app treats the workout movements as selectable stations and lets each host choose the
+  equipment available for the session.

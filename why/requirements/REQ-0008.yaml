@@ -1,0 +1,12 @@
+id: REQ-0008
+name: Shareable setup
+area: sharing
+description: >-
+  Copying a setup must produce a URL containing the roster including its pool, exercise
+  catalog and selections, and configured phase durations. The URL must exclude live workout
+  state and embedded icon markup.
+rationale: >-
+  A host can transfer a reusable circuit to another device without transferring session progress.
+decisions:
+  - DEC-0001
+  - DEC-0004

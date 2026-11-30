@@ -1,0 +1,11 @@
+id: REQ-0009
+name: Shared-link launch and fallback
+area: sharing
+description: >-
+  Opening a URL with a config parameter must open the People step without starting a session.
+  The app must load a valid setup or show the full default setup if the payload is invalid or
+  its schema version is unsupported.
+rationale: >-
+  A recipient can review the setup or recover from an unusable link before starting.
+decisions:
+  - DEC-0004

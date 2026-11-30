@@ -1,0 +1,10 @@
+id: DEC-0012
+name: Use native frontend APIs
+context: >-
+  The app contains a small number of screens and needs direct control over a shared-display
+  layout and timer rendering.
+decision: >-
+  Use TypeScript, native DOM APIs and plain CSS for the frontend.
+rationale: >-
+  The native platform covers the required screens and interaction without a frontend framework
+  runtime.

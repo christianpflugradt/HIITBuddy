@@ -1,0 +1,10 @@
+id: REQ-0027
+name: Recover unknown shared exercise icons
+area: sharing
+description: >-
+  When a structurally valid shared setup references an exercise icon missing from the current
+  catalog, the app must use Auto for that exercise and preserve the rest of the imported setup.
+rationale: >-
+  A missing illustration should not prevent a host from reopening a usable workout.
+decisions:
+  - DEC-0013

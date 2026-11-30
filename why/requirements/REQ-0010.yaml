@@ -1,0 +1,12 @@
+id: REQ-0010
+name: Version 1 startup timer compatibility
+area: sharing
+description: >-
+  A version 1 payload that omits Get Ready must use 30 seconds for that phase and retain its
+  other valid settings. A round-break value outside the supported steps or range makes the
+  payload invalid.
+rationale: >-
+  Links created before the startup timer still carry a usable setup, and imported round breaks
+  follow the current timer limits.
+decisions:
+  - DEC-0004

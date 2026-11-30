@@ -17,6 +17,7 @@ import {
 } from "../dist/domain/share-link.js";
 import { START_LIMITS, TIMER_LIMITS, validateConfig, validateStartWorkout } from "../dist/domain/validation.js";
 
+// @verifies REQ-0004, REQ-0007
 test("default config contains the eight HYROX stations and no running station", () => {
   const config = createDefaultConfig();
 
@@ -43,6 +44,7 @@ test("default config contains the eight HYROX stations and no running station", 
   assert.equal(config.exercises.every((exercise) => exercise.builtIn && !exercise.selected), true);
 });
 
+// @verifies REQ-0006
 test("start validation blocks empty people, empty exercises, too many people, and invalid timers", () => {
   const emptyConfig = createDefaultConfig();
   const emptyStart = validateStartWorkout(emptyConfig);
@@ -91,6 +93,7 @@ test("start validation blocks empty people, empty exercises, too many people, an
   );
 });
 
+// @verifies REQ-0006
 test("start validation enforces active people and selected exercise count limits", () => {
   const createPerson = (index) => ({
     id: `person_${index}`,
@@ -133,6 +136,7 @@ test("start validation enforces active people and selected exercise count limits
   assert.equal(validateStartWorkout(validEdge).valid, true);
 });
 
+// @verifies REQ-0007
 test("timer validation enforces allowed ranges and round-break steps", () => {
   const timerKeys = ["getReadySeconds", "workSeconds", "intervalRestSeconds", "roundBreakSeconds"];
 
@@ -210,6 +214,7 @@ test("config validation rejects duplicate and unknown selected exercise ids", ()
   );
 });
 
+// @verifies REQ-0008, REQ-0009
 test("share link codec round-trips config data and falls back on invalid payloads", () => {
   const config = createDefaultConfig();
   config.people = [
@@ -229,14 +234,17 @@ test("share link codec round-trips config data and falls back on invalid payload
 
   assert.ok(decoded);
   assert.deepEqual(decoded.people, config.people);
+  assert.deepEqual(decoded.exercises.map(({ id, name, iconId }) => ({ id, name, iconId })),
+    config.exercises.map(({ id, name, iconId }) => ({ id, name, iconId })));
   assert.deepEqual(decoded.selectedExerciseIds, config.selectedExerciseIds);
   assert.deepEqual(decoded.timer, config.timer);
   assert.equal(encoded.includes("+"), false);
   assert.equal(encoded.includes("/"), false);
   assert.equal(encoded.includes("="), false);
-  assert.deepEqual(decodeConfigOrDefault("not valid base64").selectedExerciseIds, DEFAULT_SELECTED_EXERCISE_IDS);
+  assert.deepEqual(decodeConfigOrDefault("not valid base64"), createDefaultConfig());
 });
 
+// @verifies REQ-0010
 test("share link codec restores legacy timer payloads without get ready seconds", () => {
   const legacyConfig = createDefaultConfig();
   delete legacyConfig.timer.getReadySeconds;
@@ -247,8 +255,14 @@ test("share link codec restores legacy timer payloads without get ready seconds"
   assert.ok(decoded);
   assert.equal(decoded.timer.getReadySeconds, 30);
   assert.equal(decoded.timer.workSeconds, 40);
+
+  legacyConfig.timer.roundBreakSeconds = 65;
+  const offStep = Buffer.from(JSON.stringify(legacyConfig), "utf8").toString("base64url");
+  assert.equal(decodeConfig(offStep), null);
+  assert.deepEqual(decodeConfigOrDefault(offStep), createDefaultConfig());
 });
 
+// @verifies REQ-0008
 test("share URL helpers write and read the config query parameter", () => {
   const config = createDefaultConfig();
   config.people = [{ id: "p1", name: "Alice", active: true }];

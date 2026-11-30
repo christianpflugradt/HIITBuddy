@@ -3,7 +3,7 @@ import { CONFIG_QUERY_PARAMETER, createShareUrl, readConfigFromUrl } from "./dom
 import { type Exercise, type Person, type TimerSettings, type WorkoutConfig, type WorkoutSession } from "./domain/types.js";
 import { START_LIMITS, START_VALIDATION_MESSAGES, TIMER_LIMITS } from "./domain/validation.js";
 import { resolveAutoExerciseIcons } from "./icons/auto-icon-resolution.js";
-import { AUTO_ICON_ID, findIconAssets, renderExerciseIcon } from "./icons/icon-registry.js";
+import { AUTO_ICON_ID, findIconAssets, hasIcon, renderExerciseIcon } from "./icons/icon-registry.js";
 import {
   addCustomExercise,
   addPerson,
@@ -77,7 +77,8 @@ if (window.location.protocol !== "file:") {
 
       let refreshing = false;
       navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (refreshing) {
+        // A reload would discard the workout or its unpersisted summary.
+        if (refreshing || session) {
           return;
         }
 
@@ -98,7 +99,11 @@ const hasConfigQueryParameter = (() => {
 
 let config: WorkoutConfig = (() => {
   try {
-    return readConfigFromUrl(window.location.href);
+    const restored = readConfigFromUrl(window.location.href);
+    restored.exercises = restored.exercises.map((exercise) =>
+      hasIcon(exercise.iconId) ? exercise : { ...exercise, iconId: AUTO_ICON_ID }
+    );
+    return restored;
   } catch {
     return createDefaultConfig();
   }
@@ -309,10 +314,10 @@ const renderPersonList = (people: Person[], emptyLabel: string) => {
               <div class="item-actions">
                 ${
                   person.active
-                    ? `<button class="button ghost small" type="button" data-action="pool-person" data-person-id="${person.id}">Pool</button>`
-                    : `<button class="button ghost small" type="button" data-action="activate-person" data-person-id="${person.id}">Active</button>`
+                    ? `<button class="button ghost small" type="button" data-action="pool-person" data-person-id="${escapeHtml(person.id)}">Pool</button>`
+                    : `<button class="button ghost small" type="button" data-action="activate-person" data-person-id="${escapeHtml(person.id)}">Active</button>`
                 }
-                <button class="button icon danger" type="button" aria-label="Remove ${escapeHtml(person.name)}" data-action="remove-person" data-person-id="${person.id}">x</button>
+                <button class="button icon danger" type="button" aria-label="Remove ${escapeHtml(person.name)}" data-action="remove-person" data-person-id="${escapeHtml(person.id)}">x</button>
               </div>
             </li>
           `
@@ -325,11 +330,12 @@ const renderPersonList = (people: Person[], emptyLabel: string) => {
 const renderExercise = (exercise: Exercise) => {
   const checked = config.selectedExerciseIds.includes(exercise.id) ? "checked" : "";
   const escapedName = escapeHtml(exercise.name);
+  const escapedId = escapeHtml(exercise.id);
 
   return `
     <li class="exercise-item ${exercise.builtIn ? "default-exercise" : "custom-exercise"}">
       <label class="exercise-toggle">
-        <input type="checkbox" ${checked} data-action="toggle-exercise" data-exercise-id="${exercise.id}">
+        <input type="checkbox" ${checked} data-action="toggle-exercise" data-exercise-id="${escapedId}">
         <span class="exercise-mark"></span>
         ${renderIcon(exercise.iconId)}
         <span class="item-name">${escapedName}</span>
@@ -337,7 +343,7 @@ const renderExercise = (exercise: Exercise) => {
       ${
         exercise.builtIn
           ? ""
-          : `<button class="button icon danger" type="button" aria-label="Remove ${escapedName}" data-action="remove-exercise" data-exercise-id="${exercise.id}">x</button>`
+          : `<button class="button icon danger" type="button" aria-label="Remove ${escapedName}" data-action="remove-exercise" data-exercise-id="${escapedId}">x</button>`
       }
     </li>
   `;

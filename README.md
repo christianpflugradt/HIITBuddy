@@ -55,13 +55,13 @@ make up
 1. Open the start screen and choose `New workout`.
 2. Add people, move them between active and pool, and keep between 1 and 12 active participants.
 3. Choose the exercises you want for this workout. Exercises are shown alphabetically, with the built-in HYROX set visually separated from custom ones. You need at least as many selected exercises as active participants, up to 20 exercises total.
-4. Set the timers. All timer values must stay between 5 and 300 seconds.
+4. Set the timers. Get Ready, work and interval rest accept whole seconds from 5 through 300. Round breaks accept 30 through 300 seconds in 30-second increments.
 5. Start the workout.
 
 During the workout:
 
 - The first round begins with a get-ready countdown.
-- Work and break countdowns are based on system time so they stay aligned with real seconds.
+- Work and break countdowns use a monotonic clock so missed screen updates do not add time.
 - You can skip the current exercise, skip to the round end, or extend breaks with the buttons on screen.
 - The workout runs for unlimited rounds until you choose to finish.
 
@@ -91,7 +91,7 @@ Product requirement:
 - For every relevant viewport and participant count, choose the arrangement that uses space best for that exact case, not just a generically responsive layout.
 - `2` participants on wide tablet/desktop should prefer a vertical stack over two oversized side-by-side cards, because participant and exercise labels read horizontally.
 
-The fuller layout rules live in [docs/design-layout.md](/Users/cpf/Workspace/personal/HIITBuddy/docs/design-layout.md).
+The fuller layout rules live in [docs/design-layout.md](docs/design-layout.md).
 
 Automated validation:
 
@@ -104,6 +104,7 @@ At the end you see a summary screen and can return to a new workout from there.
 ## Sharing setups
 
 Each setup step includes a copy action. This copies a link that contains the full workout configuration in the URL, so the same people, exercise choices, and timer values can be reopened on another device.
+Anyone with the link can read the setup, including names entered by the host. Workout progress stays in the current session.
 
 ## Privacy and data model
 
@@ -123,8 +124,8 @@ HIITBuddy is installable as a Progressive Web App.
 - It includes a web app manifest and a service worker so it can be added to the home screen.
 - `index.html`, the manifest, and the service worker are always revalidated so deployments become visible quickly.
 - Built entry CSS and JS files use content hashes in their filenames and can therefore be cached aggressively until the content actually changes.
-- Updated versions should become visible immediately without serving stale bundles after a deployment.
+- After deployment, a fresh load picks up the updated app. An update preserves a workout and its summary on an already open display.
 
 ## For developers
 
-HIITBuddy is a framework-free TypeScript app with Web Components, plain CSS, and a small Node-based build and static server setup. The repository is governed by [Please Behave](https://github.com/please-behave/cli) (see `.please/README.md`) and includes GitHub Actions for push checks and manual semantic-release publishing to GHCR.
+HIITBuddy is a framework-free TypeScript app using native DOM APIs, plain CSS and a small Node-based build and static server. The [Why](why/README.md) records the product requirements, decisions, component boundaries and share-link contract. [Repository governance](.please/README.md) explains local checks and the GitHub Actions workflows.

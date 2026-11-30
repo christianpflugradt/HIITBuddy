@@ -1,0 +1,10 @@
+id: DEC-0004
+name: Carry setup as versioned URL data
+context: >-
+  A link has to carry the setup because the app does not maintain shared state on a server.
+decision: >-
+  Use UTF-8 JSON encoded as Base64url in the config query parameter. Carry icon references by
+  ID and include a payload schema version.
+rationale: >-
+  Browser-native encoding avoids adding a compression dependency and the payload fits ordinary
+  circuit setups.

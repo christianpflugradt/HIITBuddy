@@ -1,0 +1,9 @@
+id: REQ-0013
+name: Automatic workout progression
+area: workout
+description: >-
+  A workout must start with a single Get Ready phase, then alternate work intervals with short
+  rests until the final interval leads directly to a round break. When each round break ends,
+  the next round must begin with work and the cycle must continue until the host finishes.
+rationale: >-
+  The group can run as many rounds as it needs while following a predictable recovery rhythm.

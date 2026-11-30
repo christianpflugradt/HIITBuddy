@@ -1,0 +1,13 @@
+id: REQ-0001
+name: Browser-only workout data
+area: privacy
+description: >-
+  The app must keep setup edits and workout progress in memory. It must not require an
+  account, store workout data in cookies or browser storage, or send that data to an
+  application backend or analytics service. An explicitly copied setup link is the way to
+  carry a setup to another browser.
+rationale: >-
+  A group can use a shared display without creating an account or leaving an app-managed
+  workout record.
+decisions:
+  - DEC-0001

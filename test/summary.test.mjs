@@ -5,6 +5,7 @@ import { createDefaultConfig } from "../dist/config/default-config.js";
 import { advanceAfterCountdown, createWorkoutSession, enterRoundBreak, finishWorkout } from "../dist/workout/session.js";
 import { formatElapsedTime, getWorkoutSummary } from "../dist/workout/summary.js";
 
+// @verifies REQ-0020
 test("workout summary reports rounds, participants, exercises, and elapsed time", () => {
   const config = createDefaultConfig();
   config.people = [

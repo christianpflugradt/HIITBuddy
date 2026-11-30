@@ -1,0 +1,10 @@
+id: DEC-0009
+name: Installable shell with cache-light updates
+context: >-
+  Tablet users need an installable launcher and quick visibility of deployments.
+decision: >-
+  Use a manifest and a cache-light service worker. Revalidate the app shell and reserve
+  immutable caching for fingerprinted entry assets.
+rationale: >-
+  The app remains easy to launch without relying on a service worker cache that might serve an
+  obsolete UI.

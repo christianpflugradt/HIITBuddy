@@ -1,0 +1,10 @@
+id: REQ-0025
+name: Framework-free frontend
+area: delivery
+description: >-
+  The browser application must use native browser APIs without a frontend or CSS framework.
+rationale: >-
+  The small set of screens benefits from direct control over rendering and layout without a
+  framework runtime.
+decisions:
+  - DEC-0012

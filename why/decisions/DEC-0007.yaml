@@ -1,0 +1,10 @@
+id: DEC-0007
+name: Distinguish a skipped exercise from an abandoned round
+context: >-
+  A host can shorten one effort or end the remaining rotation immediately.
+decision: >-
+  Count reaching the last scheduled step as completing the round, including skipping the final
+  effort. Count an explicit jump to round break as abandoning the round.
+rationale: >-
+  The counters record how the scheduled rotation ended; they do not measure whether anyone
+  performed every assigned exercise.

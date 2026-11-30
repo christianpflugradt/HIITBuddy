@@ -2,7 +2,7 @@
 
 The separately installed published CLI pinned in `mise.toml` governs HIITBuddy. Local Rules
 contain only HIITBuddy tooling (`.please/checks/`, release glue in `.github/scripts/`); the
-repository-conventions, security, open-source-software and releasable-open-source-software Rule Sets
+repository-conventions, security, open-source-software, releasable-open-source-software and Why Rule Sets
 and the Gemini providers use immutable pins that Renovate keeps current.
 
 ## Setup
@@ -24,6 +24,15 @@ commit wording review; its failures stay visible without blocking commits.
 | format-python | pre-commit, pre-push, check |
 | ts-check, node-tests, python-tests | pre-push, check |
 | release-candidate | release |
+
+The imported Why rules validate artifact shape, links, component ownership and requirement citations
+at `pre-commit`, `pre-push` and `check`. The shared CI workflow already runs `check`.
+Run `mise run verify` for the local deterministic checks.
+
+Browser verification uses the existing Playwright dependency. With Chromium installed via
+`mise exec -- npx playwright install chromium`, run `mise exec -- npm run test:browser`
+for setup, sharing, workout and PWA behavior and `mise exec -- npm run audit:layout` for the
+training-display layout. Both are separate from the Node test suite.
 
 `node-tests` runs `npm test`, which builds `dist/` and runs the Node tests. `release-candidate`
 builds the Docker image for linux/amd64 and checks that it serves the application. Commit headers

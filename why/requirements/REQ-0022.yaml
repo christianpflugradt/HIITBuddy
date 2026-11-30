@@ -1,0 +1,12 @@
+id: REQ-0022
+name: Fresh app assets on load
+area: delivery
+description: >-
+  The HTML entry, manifest and service worker must be revalidated on load. JavaScript and CSS
+  may be served as immutable only when their URLs are content-fingerprinted. The service
+  worker must not serve stale files from an app-managed offline cache.
+rationale: >-
+  Opening the app after a deployment should pick up the current version while unchanged assets
+  can be reused.
+decisions:
+  - DEC-0009

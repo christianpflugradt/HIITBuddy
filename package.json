@@ -10,7 +10,8 @@
     "check": "tsc --noEmit",
     "dev": "npm run build && node scripts/serve.mjs",
     "start": "node scripts/serve.mjs",
-    "test": "npm run build && node --test"
+    "test": "npm run build && node --test",
+    "test:browser": "npm run build && node --test scripts/browser-verification.mjs"
   },
   "devDependencies": {
     "playwright": "^1.61.1",

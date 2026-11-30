@@ -1,0 +1,10 @@
+id: REQ-0021
+name: PWA installation
+area: delivery
+description: >-
+  On browsers that support its installation mechanism, the app must provide an installable
+  home-screen experience using a web app manifest, install icons and a service worker.
+rationale: >-
+  A shared tablet can launch the timer directly from its home screen.
+decisions:
+  - DEC-0009

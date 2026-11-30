@@ -1,0 +1,10 @@
+id: REQ-0007
+name: Configurable phase durations
+area: setup
+description: >-
+  Get Ready, work and interval rest must accept whole-second durations from 5 to 300. The
+  round break must accept 30 to 300 seconds in 30-second increments. A new setup must default
+  to 30, 40, 20 and 90 seconds respectively.
+rationale: >-
+  Hosts can tune the effort and recovery intervals while keeping round breaks on a consistent
+  scale.

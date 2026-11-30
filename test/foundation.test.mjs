@@ -2,6 +2,7 @@ import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 import assert from "node:assert/strict";
 
+// @verifies REQ-0021, REQ-0025
 test("foundation files describe a framework-free HIITBuddy shell", async () => {
   const [html, main, styles, packageJson, manifest, serviceWorker, icon, favicon, distHtml, distFiles, serveScript] = await Promise.all([
     readFile("src/index.html", "utf8"),
@@ -43,6 +44,7 @@ test("foundation files describe a framework-free HIITBuddy shell", async () => {
   assert.match(serviceWorker, /skipWaiting/);
   assert.match(icon, /HIITBuddy App Icon/);
   assert.match(favicon, /HIITBuddy Favicon/);
+  assert.deepEqual(pkg.dependencies ?? {}, {});
   assert.equal(pkg.scripts.build, "node scripts/build.mjs");
   assert.equal(pkg.scripts.start, "node scripts/serve.mjs");
   assert.match(serveScript, /\.png", "image\/png"/);

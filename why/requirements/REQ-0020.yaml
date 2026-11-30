@@ -1,0 +1,9 @@
+id: REQ-0020
+name: Workout summary and restart
+area: workout
+description: >-
+  The finished screen must show completed and abandoned rounds, active participant count,
+  selected station count and elapsed session time. New Workout must return to the first setup
+  step with the reusable setup still available.
+rationale: >-
+  The host can review the session and run another circuit with the same group and equipment.

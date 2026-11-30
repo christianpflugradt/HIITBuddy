@@ -13,6 +13,7 @@ import {
   updateTimerSetting
 } from "../dist/setup/setup-state.js";
 
+// @verifies REQ-0003
 test("setup state can add, pool, activate, and remove people", () => {
   let config = createDefaultConfig();
 
@@ -58,6 +59,7 @@ test("setup state caps active people at twelve", () => {
   assert.equal(config.people.find((person) => person.id === pooledPerson.id)?.active, true);
 });
 
+// @verifies REQ-0005
 test("setup state can add, deselect, select, and remove custom exercises", () => {
   let config = createDefaultConfig();
 
@@ -80,6 +82,7 @@ test("setup state can add, deselect, select, and remove custom exercises", () =>
   assert.equal(config.exercises.some((exercise) => exercise.id === customExercise.id), false);
 });
 
+// @verifies REQ-0004
 test("setup state protects built-in exercises from removal", () => {
   const config = createDefaultConfig();
   const nextConfig = removeCustomExercise(config, "rowing");

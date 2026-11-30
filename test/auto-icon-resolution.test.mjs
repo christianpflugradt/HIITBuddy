@@ -5,6 +5,7 @@ import { createDefaultConfig } from "../dist/config/default-config.js";
 import { resolveAutoExerciseIcons } from "../dist/icons/auto-icon-resolution.js";
 import { AUTO_ICON_ID, CONCRETE_EXERCISE_ICON_IDS } from "../dist/icons/icon-registry.js";
 
+// @verifies REQ-0026
 test("auto exercise icons resolve uniquely against workout icons", () => {
   const config = createDefaultConfig();
   const autoExercises = [
@@ -51,6 +52,10 @@ test("auto exercise icons resolve uniquely against workout icons", () => {
   assert.equal(selectedIconIds.includes(AUTO_ICON_ID), false);
   assert.equal(new Set(selectedIconIds).size, selectedIconIds.length);
   assert.equal(resolvedConfig.exercises.find((exercise) => exercise.id === "custom_unselected_auto")?.iconId, AUTO_ICON_ID);
+
+  for (const exercise of autoExercises) {
+    assert.equal(config.exercises.find(({ id }) => id === exercise.id)?.iconId, AUTO_ICON_ID);
+  }
 
   for (const iconId of resolvedAutoIconIds) {
     assert.ok(iconId);

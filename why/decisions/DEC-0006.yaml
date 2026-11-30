@@ -1,0 +1,9 @@
+id: DEC-0006
+name: Derive time from a monotonic clock
+context: >-
+  Browser rendering callbacks can be delayed or throttled.
+decision: >-
+  Use a monotonic elapsed-time calculation for the current phase; rendering callbacks only
+  refresh the display and trigger transitions.
+rationale: >-
+  Elapsed time remains measurable even when individual redraws are late.

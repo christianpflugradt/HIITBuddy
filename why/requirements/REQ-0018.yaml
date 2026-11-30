@@ -1,0 +1,8 @@
+id: REQ-0018
+name: Preview upcoming assignments
+area: display
+description: >-
+  The app must show upcoming assignments during Get Ready and interval rest, and show the next
+  round’s opening assignments when 30 seconds or less remain in a round break.
+rationale: >-
+  Participants can see where to go before the next effort begins.

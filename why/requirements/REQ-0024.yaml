@@ -1,0 +1,11 @@
+id: REQ-0024
+name: Treat imported setup fields as data
+area: sharing
+description: >-
+  Values read from a setup URL must be treated as data when rendered or used by browser
+  controls. They must not create markup, HTML attributes or executable behavior.
+rationale: >-
+  A recipient must be able to review a shared setup without giving the sender control over the
+  page.
+decisions:
+  - DEC-0011
