@@ -16,4 +16,3 @@ tests:
   - .github/scripts/test_*.py
 docs:
   - README.md
-  - docs/**/*.md

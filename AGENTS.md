@@ -1,6 +1,6 @@
-# AGENTS.md
+# Working on HIITBuddy
 
-- Read `docs/design-layout.md` before changing the workout screen layout or the PWA behavior; it defines the layout and caching requirements.
-- Start at `why/README.md` for the agreed product requirements, decisions, component boundaries and share-link contract. The original `.agent/` planning files provide historical context.
-- Before a behavior or interface change, read the affected Why artifacts and resolve any disagreement with the implementation explicitly. Update affected artifacts, tests, test citations and reader documentation together. Keep artifact IDs permanent and record superseding decisions through `supersedes`.
-- Run `mise exec -- please sync --yes` after changing governance imports and `mise run verify` for deterministic checks. For browser behavior, run `mise exec -- npm run test:browser`. Use `mise exec -- npm run audit:layout` to inspect changes to the training display. See `.please/README.md` for setup.
+- Follow the setup in [README.md](README.md). Use `mise exec -- git commit` and `mise exec -- git push` so hooks inherit the pinned tools. Re-sync the hooks after changing governance imports.
+- Read the relevant [Why artifacts](why/README.md) before changing behavior or interfaces. Resolve discrepancies with the implementation explicitly. Update affected artifacts, tests, citations and reader documentation together. Keep IDs permanent and record superseded decisions with `supersedes`.
+- For browser changes, install Chromium with `mise exec -- npx playwright install chromium` and run `mise exec -- npm run test:browser`. For training-display changes, also run `mise exec -- npm run audit:layout` and inspect the screenshots in `tmp/layout-audit/`. Review the changed combinations of viewport and participant count for timer prominence, legible names and station labels, and space usage.
+- For release changes, read the [Release workflow](.github/workflows/release.yml) and [artifact declaration](.github/release-artifacts.json). Preserve the handoff from the verified per-platform candidates to publication.
