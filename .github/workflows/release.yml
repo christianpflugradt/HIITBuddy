@@ -20,7 +20,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: write
-    uses: christianpflugradt/repository-catalog/.github/workflows/release-plan.yml@94e20f23d113601d4e7b2ff8efc21622e1ad5643 # updates/workflows/release
+    uses: christianpflugradt/repository-catalog/.github/workflows/release-plan.yml@e3921489acac79d8d6e34085590f26bccec1d1bb # updates/workflows/release
     with:
       force: ${{ inputs.force }}
 
@@ -31,7 +31,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: christianpflugradt/repository-catalog/.github/workflows/release-readiness.yml@94e20f23d113601d4e7b2ff8efc21622e1ad5643 # updates/workflows/release
+    uses: christianpflugradt/repository-catalog/.github/workflows/release-readiness.yml@e3921489acac79d8d6e34085590f26bccec1d1bb # updates/workflows/release
     with:
       source-sha: ${{ needs.plan.outputs.source_sha }}
       required-jobs: check / Check
@@ -68,18 +68,18 @@ jobs:
       - name: Set up Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Verify the candidate at the release point
-        uses: christianpflugradt/repository-catalog/actions/release/governance@5a0b58817c388aedfa445c7713a9599a085322e2 # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/governance@c2a17c5f654ad0b88ef4a9f6eaf2128bf5f17322 # updates/actions/release
         with:
           target: ${{ matrix.target }}
       - name: Check the image candidate of the platform
-        uses: christianpflugradt/repository-catalog/actions/release/check-image@5a0b58817c388aedfa445c7713a9599a085322e2 # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/check-image@c2a17c5f654ad0b88ef4a9f6eaf2128bf5f17322 # updates/actions/release
         with:
           version: ${{ needs.plan.outputs.version }}
           target: ${{ matrix.target }}
           images: |
             hiitbuddy
       - name: Record release candidate evidence
-        uses: christianpflugradt/repository-catalog/actions/release/evidence@5a0b58817c388aedfa445c7713a9599a085322e2 # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/evidence@c2a17c5f654ad0b88ef4a9f6eaf2128bf5f17322 # updates/actions/release
         with:
           operation: record
           version: ${{ needs.plan.outputs.version }}
@@ -114,12 +114,12 @@ jobs:
           experimental: true
           version: 2026.11.12
       - name: Verify complete release candidate evidence
-        uses: christianpflugradt/repository-catalog/actions/release/evidence@5a0b58817c388aedfa445c7713a9599a085322e2 # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/evidence@c2a17c5f654ad0b88ef4a9f6eaf2128bf5f17322 # updates/actions/release
         with:
           operation: verify
           version: ${{ needs.plan.outputs.version }}
       - name: Publish the verified images, version tag and release notes
-        uses: christianpflugradt/repository-catalog/actions/release/publish-image@5a0b58817c388aedfa445c7713a9599a085322e2 # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/publish-image@c2a17c5f654ad0b88ef4a9f6eaf2128bf5f17322 # updates/actions/release
         with:
           version: ${{ needs.plan.outputs.version }}
           source-sha: ${{ needs.plan.outputs.source_sha }}
