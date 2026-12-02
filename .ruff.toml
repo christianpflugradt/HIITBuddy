@@ -1,1 +1,19 @@
 line-length = 140
+
+[lint]
+select = ["ALL"]
+allowed-confusables = ["ℹ"] # Node's test reporter prefixes summary lines with this symbol.
+ignore = [
+  "D",      # Require docstrings where they convey information the code cannot express.
+  "COM812", # Ruff's formatter owns trailing comma placement.
+  "ISC001", # Ruff's formatter can join string literals when it collapses lines.
+  "CPY001", # The repository records its license centrally in LICENSE.
+]
+
+[lint.per-file-ignores]
+".github/scripts/*.py" = ["INP001"] # Workflow scripts and their tests run from a standalone directory.
+".please/checks/**/*.py" = ["INP001"] # Please Behave check scripts and their tests run from standalone directories.
+".github/scripts/write-*-metrics.py" = ["BLE001", "T201"] # Workflow entry points report technical failures to stderr.
+".please/checks/python-tests/run.py" = ["BLE001", "T201"] # The check reports unexpected test runner failures as ERROR.
+".please/checks/release-candidate/check.py" = ["BLE001", "T201", "S603", "S607", "S310"] # The check reports ERROR, invokes trusted Docker with explicit arguments and probes the loopback smoke test.
+"**/test_*.py" = ["PT009", "PT027"] # Tests use the standard-library unittest framework.

@@ -29,6 +29,8 @@ mise exec -- please sync --yes
 ```
 
 - `mise exec -- npm run dev` builds and serves the current checkout.
+- `mise run format` formats Python and shell scripts. The Git hooks check Python
+  formatting, lint and types using the shared Python ruleset.
 - `mise run verify` runs the deterministic repository checks.
 - [Why](why/README.md) defines the product requirements, decisions, component
   boundaries and share-link contract.

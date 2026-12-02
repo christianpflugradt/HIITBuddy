@@ -1,17 +1,18 @@
 """Write Node line and branch coverage from an LCOV report as metrics for the Statistics workflow."""
 
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 METRICS = (
     ("LH", "LF", "line-coverage", "line coverage"),
     ("BRH", "BRF", "branch-coverage", "branch coverage"),
 )
+ARGV_LENGTH = 3
 
 
-def totals(lcov):
-    sums = {}
+def totals(lcov: str) -> dict[str, int]:
+    sums: dict[str, int] = {}
     for line in lcov.splitlines():
         key, _, value = line.partition(":")
         if key in ("LH", "LF", "BRH", "BRF"):
@@ -19,20 +20,20 @@ def totals(lcov):
     return sums
 
 
-def percentage(sums, hit, found):
+def percentage(sums: dict[str, int], hit: str, found: str) -> float | None:
     return round(sums[hit] * 100 / sums[found], 2) if sums.get(found) else None
 
 
-def write_metrics(lcov_path, output_dir):
+def write_metrics(lcov_path: Path, output_dir: Path) -> None:
     sums = totals(lcov_path.read_text(encoding="utf-8"))
     output_dir.mkdir(parents=True, exist_ok=True)
     for hit, found, metric_id, label in METRICS:
         metric = {"id": metric_id, "label": label, "value": percentage(sums, hit, found), "kind": "percent", "badge": True}
-        (output_dir / f"{metric_id}.json").write_text(json.dumps(metric, indent=2) + "\n", encoding="utf-8")
+        _ = (output_dir / f"{metric_id}.json").write_text(json.dumps(metric, indent=2) + "\n", encoding="utf-8")
 
 
-def main(argv):
-    if len(argv) != 3:
+def main(argv: list[str]) -> int:
+    if len(argv) != ARGV_LENGTH:
         print("Usage: write-coverage-metrics.py <lcov.info> <output-dir>", file=sys.stderr)
         return 2
     write_metrics(Path(argv[1]), Path(argv[2]))

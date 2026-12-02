@@ -1,39 +1,48 @@
 """Write lines of code and test counts as metrics for the Statistics workflow."""
 
 import json
-from pathlib import Path
 import re
 import sys
+from pathlib import Path
+from typing import TypedDict, cast
 
 SUMMARY = re.compile(r"^ℹ (tests|fail) (\d+)$", re.MULTILINE)
+ARGV_LENGTH = 4
 
 
-def lines_of_code(scc_report):
+class LanguageCount(TypedDict):
+    Code: int
+
+
+def lines_of_code(scc_report: list[LanguageCount]) -> int:
     return sum(language["Code"] for language in scc_report)
 
 
-def test_count(output):
-    summary = dict(SUMMARY.findall(output))
+def test_count(output: str) -> int:
+    summary = {match[1]: match[2] for match in SUMMARY.finditer(output)}
     if "tests" not in summary or "fail" not in summary:
-        raise ValueError("The test output has no summary")
+        message = "The test output has no summary"
+        raise ValueError(message)
     if int(summary["fail"]):
-        raise ValueError("The test output reports failed tests")
+        message = "The test output reports failed tests"
+        raise ValueError(message)
     return int(summary["tests"])
 
 
-def write_metrics(scc_path, test_output_path, output_dir):
+def write_metrics(scc_path: Path, test_output_path: Path, output_dir: Path) -> None:
+    report = cast("list[LanguageCount]", json.loads(scc_path.read_text(encoding="utf-8")))
     metrics = {
-        "loc": ("LOC", "loc", lines_of_code(json.loads(scc_path.read_text(encoding="utf-8")))),
+        "loc": ("LOC", "loc", lines_of_code(report)),
         "tests": ("tests", "tests", test_count(test_output_path.read_text(encoding="utf-8"))),
     }
     output_dir.mkdir(parents=True, exist_ok=True)
     for metric_id, (label, kind, value) in metrics.items():
         metric = {"id": metric_id, "label": label, "value": value, "kind": kind, "badge": True}
-        (output_dir / f"{metric_id}.json").write_text(json.dumps(metric, indent=2) + "\n", encoding="utf-8")
+        _ = (output_dir / f"{metric_id}.json").write_text(json.dumps(metric, indent=2) + "\n", encoding="utf-8")
 
 
-def main(argv):
-    if len(argv) != 4:
+def main(argv: list[str]) -> int:
+    if len(argv) != ARGV_LENGTH:
         print("Usage: write-count-metrics.py <scc.json> <test-output.txt> <output-dir>", file=sys.stderr)
         return 2
     write_metrics(Path(argv[1]), Path(argv[2]), Path(argv[3]))
