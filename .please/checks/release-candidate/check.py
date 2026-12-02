@@ -90,8 +90,7 @@ def smoke(target: str) -> None:
     ).strip()
     try:
         if not serves(f"http://127.0.0.1:{PORT}/"):
-            message = "The candidate image does not serve the application"
-            raise ValueError(message)
+            raise ValueError("The candidate image does not serve the application")
     finally:
         _ = subprocess.run(["docker", "stop", container], check=False)
 

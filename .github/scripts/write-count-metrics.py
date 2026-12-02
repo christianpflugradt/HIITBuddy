@@ -21,11 +21,9 @@ def lines_of_code(scc_report: list[LanguageCount]) -> int:
 def test_count(output: str) -> int:
     summary = {match[1]: match[2] for match in SUMMARY.finditer(output)}
     if "tests" not in summary or "fail" not in summary:
-        message = "The test output has no summary"
-        raise ValueError(message)
+        raise ValueError("The test output has no summary")
     if int(summary["fail"]):
-        message = "The test output reports failed tests"
-        raise ValueError(message)
+        raise ValueError("The test output reports failed tests")
     return int(summary["tests"])
 
 
