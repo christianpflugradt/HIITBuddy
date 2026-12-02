@@ -43,6 +43,10 @@
       "includes": ["scripts/browser-verification.mjs", "test/*.mjs"],
       "linter": {
         "rules": {
+          "correctness": {
+            // Tests import the build output in dist/, which does not exist when linting runs.
+            "noUnresolvedImports": "off"
+          },
           "performance": {
             // Each assertion runs once and its pattern is easier to read beside it.
             "useTopLevelRegex": "off"
