@@ -146,12 +146,6 @@ const cases = [
   },
 ]
 
-const getColumnCount = (gridTemplateColumns) =>
-  gridTemplateColumns
-    .split(' ')
-    .map((segment) => segment.trim())
-    .filter(Boolean).length
-
 const waitForServer = async () => {
   for (let attempt = 0; attempt < 40; attempt += 1) {
     try {
@@ -196,18 +190,17 @@ try {
       await page.getByRole('button', { name: action }).click()
     }
 
-    await page.waitForSelector('.assignment-grid')
+    await page.locator('.assignment-grid').waitFor()
 
     const metrics = await page.evaluate(() => {
       const stage = document.querySelector('.assignment-stage')
       const grid = document.querySelector('.assignment-grid')
       const cards = Array.from(document.querySelectorAll('.assignment-card'))
 
-      if (
-        !(stage instanceof HTMLElement) ||
-        !(grid instanceof HTMLElement) ||
-        cards.length === 0
-      ) {
+      const hasLayout =
+        stage instanceof HTMLElement && grid instanceof HTMLElement
+
+      if (!hasLayout || cards.length === 0) {
         throw new Error('Workout layout elements were not found.')
       }
 
@@ -278,7 +271,7 @@ try {
     }
 
     if (
-      auditCase.expect.maxCardHeight &&
+      typeof auditCase.expect.maxCardHeight === 'number' &&
       metrics.cardHeights.some(
         (height) => height > auditCase.expect.maxCardHeight,
       )
@@ -289,7 +282,7 @@ try {
     }
 
     if (
-      auditCase.expect.minGridWidthRatio &&
+      typeof auditCase.expect.minGridWidthRatio === 'number' &&
       metrics.gridWidthRatio < auditCase.expect.minGridWidthRatio
     ) {
       failures.push(
@@ -298,7 +291,7 @@ try {
     }
 
     if (
-      auditCase.expect.minCardsAreaRatio &&
+      typeof auditCase.expect.minCardsAreaRatio === 'number' &&
       metrics.cardsAreaRatio < auditCase.expect.minCardsAreaRatio
     ) {
       failures.push(

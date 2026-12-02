@@ -1,8 +1,8 @@
-import {
-  type Exercise,
-  type Person,
-  type TimerSettings,
-  type WorkoutConfig,
+import type {
+  Exercise,
+  Person,
+  TimerSettings,
+  WorkoutConfig,
 } from '../domain/types.js'
 import {
   START_LIMITS,
@@ -109,7 +109,7 @@ export const addCustomExercise = (
 ): WorkoutConfig => {
   const trimmedName = name.trim()
 
-  if (!trimmedName || !iconId.trim()) {
+  if (!(trimmedName && iconId.trim())) {
     return config
   }
 

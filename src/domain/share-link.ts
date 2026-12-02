@@ -1,14 +1,14 @@
 import { createDefaultConfig } from '../config/default-config.js'
-import { type WorkoutConfig } from './types.js'
+import type { WorkoutConfig } from './types.js'
 import { validateConfig } from './validation.js'
 
-export const CONFIG_QUERY_PARAMETER = 'config'
+const CONFIG_QUERY_PARAMETER = 'config'
 
 const textEncoder = new TextEncoder()
 const textDecoder = new TextDecoder()
 
 const bytesToBase64 = (bytes: Uint8Array): string => {
-  const chunkSize = 0x8000
+  const chunkSize = 0x80_00
   let binary = ''
 
   for (let index = 0; index < bytes.length; index += chunkSize) {
@@ -107,3 +107,5 @@ export const readConfigFromUrl = (urlLike: string | URL): WorkoutConfig => {
   const url = new URL(urlLike.toString())
   return decodeConfigOrDefault(url.searchParams.get(CONFIG_QUERY_PARAMETER))
 }
+
+export { CONFIG_QUERY_PARAMETER }

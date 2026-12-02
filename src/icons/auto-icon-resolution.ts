@@ -1,4 +1,4 @@
-import { type WorkoutConfig } from '../domain/types.js'
+import type { WorkoutConfig } from '../domain/types.js'
 import {
   AUTO_ICON_ID,
   getUniqueRandomConcreteIconIds,
@@ -29,7 +29,7 @@ export const resolveAutoExerciseIcons = (
   const resolvedIconIdByExerciseId = new Map(
     selectedAutoExerciseIds.map((exerciseId, index) => [
       exerciseId,
-      resolvedIconIds[index]!,
+      resolvedIconIds[index],
     ]),
   )
 

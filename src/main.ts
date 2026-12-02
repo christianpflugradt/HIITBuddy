@@ -4,12 +4,12 @@ import {
   createShareUrl,
   readConfigFromUrl,
 } from './domain/share-link.js'
-import {
-  type Exercise,
-  type Person,
-  type TimerSettings,
-  type WorkoutConfig,
-  type WorkoutSession,
+import type {
+  Exercise,
+  Person,
+  TimerSettings,
+  WorkoutConfig,
+  WorkoutSession,
 } from './domain/types.js'
 import {
   START_LIMITS,
@@ -55,11 +55,11 @@ type StatusTone = 'neutral' | 'success' | 'danger'
 type SetupStepId = 'people' | 'exercises' | 'timer'
 type AppMode = 'start' | 'setup'
 
-const setupSteps: Array<{ id: SetupStepId; label: string }> = [
+const setupSteps = [
   { id: 'people', label: 'People' },
   { id: 'exercises', label: 'Exercises' },
   { id: 'timer', label: 'Timer' },
-]
+] as const satisfies readonly { id: SetupStepId; label: string }[]
 
 const app = document.querySelector<HTMLElement>('#app')
 
@@ -67,8 +67,8 @@ if (!app) {
   throw new Error('HIITBuddy app root was not found.')
 }
 
-if (window.location.protocol !== 'file:') {
-  window.addEventListener('load', () => {
+if (globalThis.location.protocol !== 'file:') {
+  globalThis.addEventListener('load', () => {
     void (async () => {
       if (!('serviceWorker' in navigator)) {
         return
@@ -110,7 +110,7 @@ if (window.location.protocol !== 'file:') {
         }
 
         refreshing = true
-        window.location.reload()
+        globalThis.location.reload()
       })
     })()
   })
@@ -118,7 +118,7 @@ if (window.location.protocol !== 'file:') {
 
 const hasConfigQueryParameter = (() => {
   try {
-    return new URL(window.location.href).searchParams.has(
+    return new URL(globalThis.location.href).searchParams.has(
       CONFIG_QUERY_PARAMETER,
     )
   } catch {
@@ -128,7 +128,7 @@ const hasConfigQueryParameter = (() => {
 
 let config: WorkoutConfig = (() => {
   try {
-    const restored = readConfigFromUrl(window.location.href)
+    const restored = readConfigFromUrl(globalThis.location.href)
     restored.exercises = restored.exercises.map((exercise) =>
       hasIcon(exercise.iconId)
         ? exercise
@@ -189,7 +189,7 @@ const getExercisesForDisplay = () => [
   ...sortByName(config.exercises.filter((exercise) => !exercise.builtIn)),
 ]
 
-const getCurrentSetupStep = () => setupSteps[setupStepIndex] ?? setupSteps[0]!
+const getCurrentSetupStep = () => setupSteps[setupStepIndex] ?? setupSteps[0]
 
 const getSetupStepForIssue = (code: string): number => {
   if (code === 'no_active_people' || code === 'too_many_active_people') {
@@ -313,7 +313,7 @@ const updateCountdownText = () => {
 
 const stopWorkoutLoop = () => {
   if (animationFrameId !== null) {
-    window.cancelAnimationFrame(animationFrameId)
+    globalThis.cancelAnimationFrame(animationFrameId)
     animationFrameId = null
   }
 }
@@ -327,20 +327,20 @@ const tickWorkout = () => {
   const now = performance.now()
   const nextSession = advanceIfPhaseComplete(session, now)
 
-  if (nextSession !== session) {
+  if (nextSession === session) {
+    updateCountdownText()
+  } else {
     session = nextSession
     lastRenderedSecond = null
     render()
-  } else {
-    updateCountdownText()
   }
 
-  animationFrameId = window.requestAnimationFrame(tickWorkout)
+  animationFrameId = globalThis.requestAnimationFrame(tickWorkout)
 }
 
 const startWorkoutLoop = () => {
   stopWorkoutLoop()
-  animationFrameId = window.requestAnimationFrame(tickWorkout)
+  animationFrameId = globalThis.requestAnimationFrame(tickWorkout)
 }
 
 const renderPersonList = (people: Person[], emptyLabel: string) => {
@@ -536,7 +536,7 @@ const renderAssignmentTiles = (workoutSession: WorkoutSession) => {
       const person = personById.get(assignment.personId)
       const exercise = exerciseById.get(assignment.exerciseId)
 
-      if (!person || !exercise) {
+      if (!(person && exercise)) {
         return ''
       }
 
@@ -568,12 +568,15 @@ const getAssignmentLayoutClass = (workoutSession: WorkoutSession) => {
   return `dense ${countClass}`
 }
 
-const getWorkoutDensityClass = (workoutSession: WorkoutSession) =>
-  getActivePeople(workoutSession.config).length >= 9
-    ? 'workout-dense'
-    : getActivePeople(workoutSession.config).length >= 5
-      ? 'workout-compact'
-      : ''
+const getWorkoutDensityClass = (workoutSession: WorkoutSession) => {
+  const count = getActivePeople(workoutSession.config).length
+
+  if (count >= 9) {
+    return 'workout-dense'
+  }
+
+  return count >= 5 ? 'workout-compact' : ''
+}
 
 const renderWorkoutControls = (workoutSession: WorkoutSession) => {
   if (workoutSession.phase === 'work') {
@@ -741,12 +744,10 @@ const renderTimerPanel = () => `
   </aside>
 `
 
-const getSetupStatus = () => {
-  return {
-    message: statusMessage,
-    tone: statusTone,
-  }
-}
+const getSetupStatus = () => ({
+  message: statusMessage,
+  tone: statusTone,
+})
 
 const renderSetupStep = (
   activePeople: Person[],
@@ -876,7 +877,7 @@ const getDialog = (id: string): HTMLDialogElement => {
 }
 
 const focusDialogInput = (dialog: HTMLDialogElement) => {
-  window.requestAnimationFrame(() => {
+  globalThis.requestAnimationFrame(() => {
     dialog.querySelector<HTMLInputElement>('input')?.focus()
   })
 }
@@ -901,7 +902,7 @@ const capturePendingExerciseName = () => {
 }
 
 const handleCopyLink = async () => {
-  const shareUrl = createShareUrl(config, window.location.href)
+  const shareUrl = createShareUrl(config, globalThis.location.href)
 
   try {
     await navigator.clipboard.writeText(shareUrl)
@@ -915,7 +916,7 @@ const handleStartWorkout = () => {
   const validation = getStartValidation(config)
 
   if (!validation.valid) {
-    const firstIssue = validation.issues[0]
+    const [firstIssue] = validation.issues
     setupStepIndex = firstIssue
       ? getSetupStepForIssue(firstIssue.code)
       : setupStepIndex
@@ -942,15 +943,15 @@ const updateSession = (nextSession: WorkoutSession) => {
   lastRenderedSecond = null
   render()
 
-  if (session.phase !== 'summary') {
-    startWorkoutLoop()
-  } else {
+  if (session.phase === 'summary') {
     stopWorkoutLoop()
+  } else {
+    startWorkoutLoop()
   }
 }
 
 const handleAction = (target: HTMLElement) => {
-  const action = target.dataset.action
+  const { action } = target.dataset
 
   switch (action) {
     case 'copy-link':
@@ -1070,6 +1071,8 @@ const handleAction = (target: HTMLElement) => {
       statusTone = 'neutral'
       render()
       break
+    default:
+      break
   }
 }
 
@@ -1133,7 +1136,7 @@ document.addEventListener('input', (event) => {
 })
 
 document.addEventListener('keydown', (event) => {
-  const target = event.target
+  const { target } = event
 
   if (
     !(target instanceof HTMLInputElement) ||

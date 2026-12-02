@@ -1,7 +1,7 @@
-import {
-  type SessionPhase,
-  type WorkoutConfig,
-  type WorkoutSession,
+import type {
+  SessionPhase,
+  WorkoutConfig,
+  WorkoutSession,
 } from '../domain/types.js'
 import { getCappedAddedSeconds, getTimerSnapshot } from './timer.js'
 import { isFinalIntervalOfRound } from './scheduler.js'

@@ -8,5 +8,5 @@ success_criteria:
   - A failing build or test fails the Rule and a green build and test run passes it.
 out_of_scope:
   - description: Python tests, which python-tests covers.
-  - description: Type checking, which ts-check covers.
+  - description: Type checking, which typescript-types covers.
 placement: Local, because build and test tooling belongs to this repository's technology stack.

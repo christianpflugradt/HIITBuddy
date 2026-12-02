@@ -8,7 +8,7 @@ import {
   type WorkoutConfig,
 } from './types.js'
 
-export const TIMER_LIMITS = {
+const TIMER_LIMITS = {
   getReadySeconds: {
     min: 5,
     max: 300,
@@ -28,7 +28,7 @@ export const TIMER_LIMITS = {
   },
 } as const
 
-export const START_LIMITS = {
+const START_LIMITS = {
   activePeople: {
     min: 1,
     max: 12,
@@ -38,7 +38,7 @@ export const START_LIMITS = {
   },
 } as const
 
-export const START_VALIDATION_MESSAGES = {
+const START_VALIDATION_MESSAGES = {
   no_active_people: 'Add or activate 1 to 12 people.',
   too_many_active_people: 'Move people to the pool. Up to 12 can be active.',
   no_exercises: 'Select at least one exercise.',
@@ -47,9 +47,9 @@ export const START_VALIDATION_MESSAGES = {
   invalid_timer: 'Use valid whole-second timer values.',
 } as const
 
-export type StartValidationIssueCode = keyof typeof START_VALIDATION_MESSAGES
+type StartValidationIssueCode = keyof typeof START_VALIDATION_MESSAGES
 
-export type ConfigValidationIssueCode =
+type ConfigValidationIssueCode =
   | StartValidationIssueCode
   | 'invalid_schema_version'
   | 'invalid_people'
@@ -62,13 +62,13 @@ export type ConfigValidationIssueCode =
   | 'invalid_timer_settings'
   | 'invalid_ui_preferences'
 
-export type ValidationIssue = {
+interface ValidationIssue {
   code: ConfigValidationIssueCode
   message: string
   path?: string
 }
 
-export type ConfigValidationResult =
+type ConfigValidationResult =
   | {
       valid: true
       config: WorkoutConfig
@@ -80,7 +80,7 @@ export type ConfigValidationResult =
       issues: ValidationIssue[]
     }
 
-export type StartValidationResult = {
+interface StartValidationResult {
   valid: boolean
   issues: ValidationIssue[]
   activePeopleCount: number
@@ -127,37 +127,36 @@ const validateTimerSettings = (
     return null
   }
 
-  const getReadySeconds = value['getReadySeconds'] ?? DEFAULT_GET_READY_SECONDS
-  const workSeconds = value['workSeconds']
-  const intervalRestSeconds = value['intervalRestSeconds']
-  const roundBreakSeconds = value['roundBreakSeconds']
+  const getReadySeconds = value.getReadySeconds ?? DEFAULT_GET_READY_SECONDS
+  const { workSeconds, intervalRestSeconds, roundBreakSeconds } = value
 
-  if (
-    !isWholeNumberInRange(
+  const valid =
+    isWholeNumberInRange(
       getReadySeconds,
       TIMER_LIMITS.getReadySeconds.min,
       TIMER_LIMITS.getReadySeconds.max,
-    ) ||
-    !isWholeNumberInRange(
+    ) &&
+    isWholeNumberInRange(
       workSeconds,
       TIMER_LIMITS.workSeconds.min,
       TIMER_LIMITS.workSeconds.max,
-    ) ||
-    !isWholeNumberInRange(
+    ) &&
+    isWholeNumberInRange(
       intervalRestSeconds,
       TIMER_LIMITS.intervalRestSeconds.min,
       TIMER_LIMITS.intervalRestSeconds.max,
-    ) ||
-    !isWholeNumberInRange(
+    ) &&
+    isWholeNumberInRange(
       roundBreakSeconds,
       TIMER_LIMITS.roundBreakSeconds.min,
       TIMER_LIMITS.roundBreakSeconds.max,
-    ) ||
-    !isWholeNumberStepAligned(
+    ) &&
+    isWholeNumberStepAligned(
       roundBreakSeconds,
       TIMER_LIMITS.roundBreakSeconds.step,
     )
-  ) {
+
+  if (!valid) {
     addIssue(
       issues,
       'invalid_timer_settings',
@@ -195,9 +194,7 @@ const validatePeople = (
       return
     }
 
-    const id = personValue['id']
-    const name = personValue['name']
-    const active = personValue['active']
+    const { id, name, active } = personValue
 
     if (typeof id !== 'string' || id.trim() === '') {
       addIssue(
@@ -275,11 +272,7 @@ const validateExercises = (
       return
     }
 
-    const id = exerciseValue['id']
-    const name = exerciseValue['name']
-    const iconId = exerciseValue['iconId']
-    const builtIn = exerciseValue['builtIn']
-    const selected = exerciseValue['selected']
+    const { id, name, iconId, builtIn, selected } = exerciseValue
 
     if (typeof id !== 'string' || id.trim() === '') {
       addIssue(
@@ -431,7 +424,7 @@ const validateUiPreferences = (
     return undefined
   }
 
-  const theme = value['theme']
+  const { theme } = value
 
   if (theme === undefined) {
     return {}
@@ -466,7 +459,7 @@ export const validateConfig = (value: unknown): ConfigValidationResult => {
     }
   }
 
-  if (value['schemaVersion'] !== SCHEMA_VERSION) {
+  if (value.schemaVersion !== SCHEMA_VERSION) {
     addIssue(
       issues,
       'invalid_schema_version',
@@ -475,17 +468,13 @@ export const validateConfig = (value: unknown): ConfigValidationResult => {
     )
   }
 
-  const people = validatePeople(value['people'], issues)
-  const exercises = validateExercises(value['exercises'], issues)
-  const timer = validateTimerSettings(value['timer'], issues)
+  const people = validatePeople(value.people, issues)
+  const exercises = validateExercises(value.exercises, issues)
+  const timer = validateTimerSettings(value.timer, issues)
   const selectedExerciseIds = exercises
-    ? validateSelectedExerciseIds(
-        value['selectedExerciseIds'],
-        exercises,
-        issues,
-      )
+    ? validateSelectedExerciseIds(value.selectedExerciseIds, exercises, issues)
     : null
-  const ui = validateUiPreferences(value['ui'], issues)
+  const ui = validateUiPreferences(value.ui, issues)
 
   if (
     issues.length > 0 ||
@@ -605,3 +594,12 @@ export const validateStartWorkout = (
 
 export const isWorkoutStartable = (config: WorkoutConfig) =>
   validateStartWorkout(config).valid
+
+export { TIMER_LIMITS, START_LIMITS, START_VALIDATION_MESSAGES }
+export type {
+  StartValidationIssueCode,
+  ConfigValidationIssueCode,
+  ValidationIssue,
+  ConfigValidationResult,
+  StartValidationResult,
+}

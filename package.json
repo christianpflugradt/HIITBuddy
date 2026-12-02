@@ -7,7 +7,6 @@
   "scripts": {
     "audit:layout": "npm run build && node scripts/layout-audit.mjs",
     "build": "node scripts/build.mjs",
-    "check": "tsc --noEmit",
     "dev": "npm run build && node scripts/serve.mjs",
     "start": "node scripts/serve.mjs",
     "test": "npm run build && node --test",

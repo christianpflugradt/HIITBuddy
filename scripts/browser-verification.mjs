@@ -24,7 +24,9 @@ before(async () => {
     const [ready] = await once(lines, 'line', {
       signal: AbortSignal.timeout(10_000),
     })
-    assert.match(ready, /HIITBuddy static server listening/)
+    if (!ready.startsWith('HIITBuddy static server listening')) {
+      throw new Error(`Unexpected static server output: ${ready}`)
+    }
   } finally {
     lines.close()
   }
@@ -197,7 +199,7 @@ test('workout previews the next assignment and returns to the same setup after f
   await startWorkout(page)
   await page.getByText('Rowing', { exact: true }).waitFor()
 
-  await page.clock.fastForward(5_000)
+  await page.clock.fastForward(5000)
   await page.getByRole('button', { name: 'Skip Exercise' }).click()
   await page.getByText('Wall Balls', { exact: true }).waitFor()
   assert.deepEqual(
@@ -225,25 +227,30 @@ test('the static server revalidates the app shell and caches only fingerprinted 
   const revalidation = 'no-cache, must-revalidate'
   assert.equal(shell.headers.get('cache-control'), revalidation)
 
-  for (const asset of [
+  const shellAssets = [
     '/manifest.webmanifest',
     '/service-worker.js',
     '/workout/session.js',
-  ]) {
-    const response = await fetch(origin + asset, { method: 'HEAD' })
-    assert.equal(response.status, 200)
-    assert.equal(response.headers.get('cache-control'), revalidation)
-  }
+  ]
+  await Promise.all(
+    shellAssets.map(async (asset) => {
+      const response = await fetch(origin + asset, { method: 'HEAD' })
+      assert.equal(response.status, 200)
+      assert.equal(response.headers.get('cache-control'), revalidation)
+    }),
+  )
 
   const fingerprinted = html.match(
     /\.\/(?:main|styles)\.[a-f0-9]{10}\.(?:js|css)/gu,
   )
   assert.equal(fingerprinted?.length, 2)
-  for (const asset of fingerprinted) {
-    const response = await fetch(new URL(asset, origin), { method: 'HEAD' })
-    assert.equal(response.status, 200)
-    assert.match(response.headers.get('cache-control'), /\bimmutable\b/u)
-  }
+  await Promise.all(
+    fingerprinted.map(async (asset) => {
+      const response = await fetch(new URL(asset, origin), { method: 'HEAD' })
+      assert.equal(response.status, 200)
+      assert.match(response.headers.get('cache-control'), /\bimmutable\b/u)
+    }),
+  )
 })
 
 // @verifies REQ-0023
@@ -258,20 +265,18 @@ test('a service worker controller change leaves the active workout and timer in 
   await page.evaluate(() =>
     navigator.serviceWorker.dispatchEvent(new Event('controllerchange')),
   )
-  await page.clock.fastForward(5_000)
+  await page.clock.fastForward(5000)
   await page
     .getByRole('button', { name: 'Skip Exercise' })
-    .click({ timeout: 5_000 })
-  await page
-    .getByText('Wall Balls', { exact: true })
-    .waitFor({ timeout: 5_000 })
+    .click({ timeout: 5000 })
+  await page.getByText('Wall Balls', { exact: true }).waitFor({ timeout: 5000 })
   await page.clock.fastForward(20_000)
   await page.getByRole('button', { name: 'Round Break', exact: true }).click()
   await page.getByRole('button', { name: 'Finish' }).click()
   await page.evaluate(() =>
     navigator.serviceWorker.dispatchEvent(new Event('controllerchange')),
   )
-  await page
-    .getByRole('heading', { name: 'Strong Finish' })
-    .waitFor({ timeout: 5_000 })
+  const summaryHeading = page.getByRole('heading', { name: 'Strong Finish' })
+  await summaryHeading.waitFor({ timeout: 5000 })
+  assert.equal(await summaryHeading.textContent(), 'Strong Finish')
 })

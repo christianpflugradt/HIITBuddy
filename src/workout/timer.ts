@@ -2,14 +2,14 @@ import { TIMER_LIMITS } from '../domain/validation.js'
 
 const MAX_TIMER_SECONDS = TIMER_LIMITS.workSeconds.max
 
-export type TimerSnapshot = {
+export interface TimerSnapshot {
   elapsedSeconds: number
   totalSeconds: number
   remainingSeconds: number
   isComplete: boolean
 }
 
-export type TimerState = {
+export interface TimerState {
   startedAt: DOMHighResTimeStamp
   baseDurationSeconds: number
   addedSeconds: number

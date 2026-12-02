@@ -100,7 +100,7 @@ test('scheduler rejects more active people than selected exercises', () => {
 
   assert.throws(
     () => createAssignmentsForConfig(config, 0, 0),
-    /less than or equal/,
+    /less than or equal/u,
   )
 })
 
@@ -118,13 +118,13 @@ test('timer snapshot uses monotonic elapsed time and repeatable extensions', () 
     isComplete: false,
   })
   assert.equal(getTimerSnapshot(timer, 1500).remainingSeconds, 40)
-  assert.equal(getTimerSnapshot(timer, 40500).remainingSeconds, 1)
-  assert.equal(getTimerSnapshot(timer, 41000).remainingSeconds, 0)
-  assert.equal(getTimerSnapshot(timer, 41000).isComplete, true)
+  assert.equal(getTimerSnapshot(timer, 40_500).remainingSeconds, 1)
+  assert.equal(getTimerSnapshot(timer, 41_000).remainingSeconds, 0)
+  assert.equal(getTimerSnapshot(timer, 41_000).isComplete, true)
 
   const extended = extendTimer(extendTimer(timer, 5), 10)
   assert.equal(extended.addedSeconds, 15)
-  assert.equal(getTimerSnapshot(extended, 41000).remainingSeconds, 15)
+  assert.equal(getTimerSnapshot(extended, 41_000).remainingSeconds, 15)
 
   const almostMaxed = createTimerState({
     startedAt: 1000,
@@ -187,7 +187,7 @@ test('session skip exercise goes to rest or completed round break', () => {
     ...initial,
     intervalIndex: 3,
   }
-  const roundBreak = skipCurrentExercise(finalWork, 2_000)
+  const roundBreak = skipCurrentExercise(finalWork, 2000)
 
   assert.equal(roundBreak.phase, 'round_break')
   assert.equal(roundBreak.completedRounds, 1)
@@ -205,13 +205,13 @@ test('session skip to round break records abandoned rounds and finish is only av
   assert.equal(abandonedBreak.abandonedRounds, 1)
 
   assert.throws(
-    () => finishWorkout(initial, 2_000),
-    /only be finished during round break/,
+    () => finishWorkout(initial, 2000),
+    /only be finished during round break/u,
   )
 
-  const summary = finishWorkout(abandonedBreak, 2_000)
+  const summary = finishWorkout(abandonedBreak, 2000)
   assert.equal(summary.phase, 'summary')
-  assert.equal(summary.finishedAt, 2_000)
+  assert.equal(summary.finishedAt, 2000)
 })
 
 // @verifies REQ-0016
@@ -240,7 +240,7 @@ test('session extensions apply only to rest phases and phase completion honors a
 
   assert.throws(
     () => extendCurrentPhase(initial, 5),
-    /Only rest and round break/,
+    /Only rest and round break/u,
   )
 })
 

@@ -19,7 +19,9 @@ const contentTypes = new Map([
   ['.webmanifest', 'application/manifest+json; charset=utf-8'],
 ])
 
-const immutableAssetPattern = /\.[0-9a-f]{10}\.(css|js)$/u
+const immutableAssetPattern = /\.[0-9a-f]{10}\.(?:css|js)$/u
+
+const parentSegmentsPattern = /^(?:\.\.[/\\])+/u
 
 const getCacheControl = (filePath) => {
   const fileName = basename(filePath)
@@ -56,7 +58,10 @@ const send = (
 const resolveRequestPath = (requestUrl) => {
   const url = new URL(requestUrl ?? '/', `http://localhost:${port}`)
   const decodedPath = decodeURIComponent(url.pathname)
-  const normalizedPath = normalize(decodedPath).replace(/^(\.\.[/\\])+/, '')
+  const normalizedPath = normalize(decodedPath).replace(
+    parentSegmentsPattern,
+    '',
+  )
   const filePath = join(
     root,
     normalizedPath === sep ? 'index.html' : normalizedPath,

@@ -1,9 +1,0 @@
-id = "ts-check"
-version = "1.0"
-name = "TypeScript check"
-description = "TypeScript sources compile without type errors"
-run_at = ["pre-push", "check"]
-
-[check]
-command = "npm run check"
-timeout_seconds = 300

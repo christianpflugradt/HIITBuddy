@@ -103,18 +103,18 @@ test('unique random concrete icon selection excludes reserved icons and duplicat
 
   assert.throws(
     () => getUniqueRandomConcreteIconIds(CONCRETE_EXERCISE_ICON_IDS.length + 1),
-    /Not enough unique exercise icons/,
+    /Not enough unique exercise icons/u,
   )
 })
 
 test('rendered icons are inline SVGs without text or external image references', () => {
   for (const icon of getIconAssets()) {
-    assert.match(icon.svg, /^<svg /)
-    assert.match(icon.svg, /viewBox="0 0 64 64"/)
-    assert.match(icon.svg, /stroke-linecap="round"/)
-    assert.doesNotMatch(icon.svg, /<text\b/i)
-    assert.doesNotMatch(icon.svg, /<title\b/i)
-    assert.doesNotMatch(icon.svg, /href=/i)
+    assert.match(icon.svg, /^<svg /u)
+    assert.match(icon.svg, /viewBox="0 0 64 64"/u)
+    assert.match(icon.svg, /stroke-linecap="round"/u)
+    assert.doesNotMatch(icon.svg, /<text\b/iu)
+    assert.doesNotMatch(icon.svg, /<title\b/iu)
+    assert.doesNotMatch(icon.svg, /href=/iu)
     assert.equal(icon.svg.includes(icon.label), false)
   }
 })
@@ -127,11 +127,11 @@ test('render helper supports decorative and labelled output', () => {
     decorative: false,
   })
 
-  assert.match(decorativeSvg, /class="exercise-icon"/)
-  assert.match(decorativeSvg, /aria-hidden="true"/)
-  assert.match(labelledSvg, /role="img"/)
-  assert.match(labelledSvg, /aria-label="Sled Push"/)
-  assert.throws(() => renderExerciseIcon('unknown'), /Unknown exercise icon/)
+  assert.match(decorativeSvg, /class="exercise-icon"/u)
+  assert.match(decorativeSvg, /aria-hidden="true"/u)
+  assert.match(labelledSvg, /role="img"/u)
+  assert.match(labelledSvg, /aria-label="Sled Push"/u)
+  assert.throws(() => renderExerciseIcon('unknown'), /Unknown exercise icon/u)
 })
 
 test('icon search matches labels, ids, and tags', () => {

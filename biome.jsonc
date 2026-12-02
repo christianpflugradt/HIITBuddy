@@ -1,0 +1,229 @@
+{
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "asNeeded"
+    }
+  },
+  "linter": {
+    "rules": {
+      "preset": "all",
+      "correctness": {
+        // Node.js modules are valid in build tooling and server entry points.
+        "noNodejsModules": "off",
+        // Node.js entry points can use the global process directly.
+        "noProcessGlobal": "off",
+        // Each project decides how its resolver and emitted imports handle extensions.
+        "useImportExtensions": "off",
+        // Enable this framework-specific check in repositories that use Qwik.
+        "useQwikValidLexicalScope": "off"
+      },
+      "style": {
+        // Domain constants deserve names where the name adds meaning to the number.
+        "noMagicNumbers": "off",
+        // Node.js entry points read configuration through process.env.
+        "noProcessEnv": "off",
+        // A short ternary is readable. The nested ternary check still applies.
+        "noTernary": "off",
+        // Both test() and it() express the same test case in supporting runners.
+        "useConsistentTestIt": "off"
+      },
+      "nursery": {
+        "noFloatingPromises": "error",
+        "noMisusedPromises": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["scripts/browser-verification.mjs", "test/*.mjs"],
+      "linter": {
+        "rules": {
+          "performance": {
+            // Each assertion runs once and its pattern is easier to read beside it.
+            "useTopLevelRegex": "off"
+          },
+          "complexity": {
+            // Keep each end-to-end scenario and its assertions together.
+            "noExcessiveLinesPerFunction": {
+              "level": "info",
+              "options": { "maxLines": 100 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["scripts/browser-verification.mjs"],
+      "linter": {
+        "rules": {
+          "style": {
+            // node:test passes a TestContext for cleanup, not a completion callback.
+            "noDoneCallback": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["scripts/layout-audit.mjs", "scripts/browser-verification.mjs"],
+      "linter": {
+        "rules": {
+          "style": {
+            // PORT is the static server's environment variable.
+            "useNamingConvention": {
+              "level": "info",
+              "options": {
+                "conventions": [
+                  {
+                    "selector": { "kind": "objectLiteralProperty" },
+                    "match": "PORT|(.*)",
+                    "formats": ["camelCase"]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["scripts/layout-audit.mjs"],
+      "linter": {
+        "rules": {
+          "performance": {
+            // Server retries and interactions on the shared browser page run in order.
+            "noAwaitInLoops": "off"
+          },
+          "complexity": {
+            // Measure the rendered page in a single browser evaluation.
+            "noExcessiveLinesPerFunction": {
+              "level": "info",
+              "options": { "maxLines": 75 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["scripts/layout-audit.mjs", "scripts/serve.mjs"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            // These CLI entry points print their status to stdout.
+            "noConsole": { "level": "warn", "options": { "allow": ["log"] } }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["scripts/layout-audit.mjs", "test/domain.test.mjs"],
+      "linter": {
+        "rules": {
+          "style": {
+            // Keep the layout fixtures and domain scenarios in their existing suites.
+            "noExcessiveLinesPerFile": {
+              "level": "info",
+              "options": { "maxLines": 350 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/domain/validation.ts"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            // Keep ordered validation and diagnostics with the record they describe.
+            "noExcessiveLinesPerFunction": {
+              "level": "info",
+              "options": { "maxLines": 85 }
+            },
+            "noExcessiveCognitiveComplexity": {
+              "level": "info",
+              "options": { "maxAllowedComplexity": 17 }
+            }
+          },
+          "style": {
+            // Keep existing issue codes and their message keys in sync.
+            "useNamingConvention": {
+              "level": "info",
+              "options": {
+                "conventions": [
+                  {
+                    "selector": { "kind": "objectLiteralProperty" },
+                    "formats": ["camelCase", "snake_case"]
+                  }
+                ]
+              }
+            },
+            "noExcessiveLinesPerFile": {
+              "level": "info",
+              "options": { "maxLines": 625 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/icons/svg-icons.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            // The bundled SVG catalog is a data table.
+            "noExcessiveLinesPerFile": {
+              "level": "info",
+              "options": { "maxLines": 850 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/main.ts"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            // The entry point dispatches the existing UI actions from one switch.
+            "noExcessiveLinesPerFunction": {
+              "level": "info",
+              "options": { "maxLines": 130 }
+            },
+            "noExcessiveCognitiveComplexity": {
+              "level": "info",
+              "options": { "maxAllowedComplexity": 18 }
+            },
+            // DOM listeners start background work without returning a promise.
+            "noVoid": "off"
+          },
+          "security": {
+            // The default entropy threshold flags static DOM selectors.
+            "noSecrets": { "level": "info", "options": { "entropyThreshold": 55 } }
+          },
+          "style": {
+            // Keep the existing DOM rendering and event handling in the entry point.
+            "noExcessiveLinesPerFile": {
+              "level": "info",
+              "options": { "maxLines": 1225 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/main.ts", "src/workout/session.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            // TypeScript checks that the phase and setup-step switches cover their unions.
+            "useDefaultSwitchClause": "off"
+          }
+        }
+      }
+    }
+  ]
+}

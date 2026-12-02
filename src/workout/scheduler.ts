@@ -1,11 +1,11 @@
-import {
-  type Assignment,
-  type Exercise,
-  type Person,
-  type WorkoutConfig,
+import type {
+  Assignment,
+  Exercise,
+  Person,
+  WorkoutConfig,
 } from '../domain/types.js'
 
-export type ScheduleInput = {
+export interface ScheduleInput {
   activePeople: Person[]
   selectedExercises: Exercise[]
   roundIndex: number

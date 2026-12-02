@@ -1,28 +1,28 @@
-self.addEventListener('install', () => {
-  self.skipWaiting()
+globalThis.addEventListener('install', () => {
+  globalThis.skipWaiting()
 })
 
-self.addEventListener('activate', (event) => {
+globalThis.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      if ('navigationPreload' in self.registration) {
-        await self.registration.navigationPreload.enable()
+      if ('navigationPreload' in globalThis.registration) {
+        await globalThis.registration.navigationPreload.enable()
       }
 
       const cacheKeys = await caches.keys()
       await Promise.all(cacheKeys.map((key) => caches.delete(key)))
-      await self.clients.claim()
+      await globalThis.clients.claim()
     })(),
   )
 })
 
-self.addEventListener('message', (event) => {
+globalThis.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') {
-    self.skipWaiting()
+    globalThis.skipWaiting()
   }
 })
 
-self.addEventListener('fetch', (event) => {
+globalThis.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') {
     return
   }

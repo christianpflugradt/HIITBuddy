@@ -1,13 +1,13 @@
 export const SCHEMA_VERSION = 1
 export const DEFAULT_GET_READY_SECONDS = 30
 
-export type Person = {
+export interface Person {
   id: string
   name: string
   active: boolean
 }
 
-export type Exercise = {
+export interface Exercise {
   id: string
   name: string
   iconId: string
@@ -15,7 +15,7 @@ export type Exercise = {
   selected: boolean
 }
 
-export type TimerSettings = {
+export interface TimerSettings {
   getReadySeconds: number
   workSeconds: number
   intervalRestSeconds: number
@@ -24,11 +24,11 @@ export type TimerSettings = {
 
 export type ThemePreference = 'system' | 'light' | 'dark'
 
-export type UiPreferences = {
+export interface UiPreferences {
   theme?: ThemePreference
 }
 
-export type WorkoutConfig = {
+export interface WorkoutConfig {
   schemaVersion: typeof SCHEMA_VERSION
   people: Person[]
   exercises: Exercise[]
@@ -45,7 +45,7 @@ export type SessionPhase =
   | 'round_break'
   | 'summary'
 
-export type WorkoutSession = {
+export interface WorkoutSession {
   config: WorkoutConfig
   phase: SessionPhase
   roundIndex: number
@@ -59,14 +59,14 @@ export type WorkoutSession = {
   finishedAt?: DOMHighResTimeStamp
 }
 
-export type Assignment = {
+export interface Assignment {
   personId: string
   exerciseId: string
   roundIndex: number
   intervalIndex: number
 }
 
-export type IconAsset = {
+export interface IconAsset {
   id: string
   label: string
   tags: string[]

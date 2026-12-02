@@ -1,7 +1,7 @@
-import { type WorkoutSession } from '../domain/types.js'
+import type { WorkoutSession } from '../domain/types.js'
 import { getActivePeople, getSelectedExercises } from './scheduler.js'
 
-export type WorkoutSummary = {
+export interface WorkoutSummary {
   completedRounds: number
   abandonedRounds: number
   activeParticipants: number

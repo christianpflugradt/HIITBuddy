@@ -1,7 +1,7 @@
-import { type IconAsset } from '../domain/types.js'
+import type { IconAsset } from '../domain/types.js'
 import { SVG_ICON_DEFINITIONS, type SvgIconDefinition } from './svg-icons.js'
 
-export type RenderIconOptions = {
+interface RenderIconOptions {
   className?: string
   decorative?: boolean
 }
@@ -31,11 +31,11 @@ const renderDefinition = (
   return `<svg ${SVG_ATTRIBUTES}${classAttribute}${accessibilityAttribute}>${definition.body}</svg>`
 }
 
-export const EXERCISE_ICON_IDS = SVG_ICON_DEFINITIONS.map(
+const EXERCISE_ICON_IDS = SVG_ICON_DEFINITIONS.map(
   (definition) => definition.id,
 )
-export const AUTO_ICON_ID = 'auto'
-export const CONCRETE_EXERCISE_ICON_IDS = EXERCISE_ICON_IDS.filter(
+const AUTO_ICON_ID = 'auto'
+const CONCRETE_EXERCISE_ICON_IDS = EXERCISE_ICON_IDS.filter(
   (iconId) => iconId !== AUTO_ICON_ID,
 )
 
@@ -151,3 +151,6 @@ export const findIconAssets = (query: string): IconAsset[] => {
     svg: renderDefinition(definition),
   }))
 }
+
+export { EXERCISE_ICON_IDS, AUTO_ICON_ID, CONCRETE_EXERCISE_ICON_IDS }
+export type { RenderIconOptions }

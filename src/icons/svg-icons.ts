@@ -1,4 +1,4 @@
-export type SvgIconDefinition = {
+export interface SvgIconDefinition {
   id: string
   label: string
   tags: string[]

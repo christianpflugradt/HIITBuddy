@@ -292,8 +292,12 @@ test('share link codec round-trips config data and falls back on invalid payload
 
 // @verifies REQ-0010
 test('share link codec restores legacy timer payloads without get ready seconds', () => {
-  const legacyConfig = createDefaultConfig()
-  delete legacyConfig.timer.getReadySeconds
+  const config = createDefaultConfig()
+  const { workSeconds, intervalRestSeconds, roundBreakSeconds } = config.timer
+  const legacyConfig = {
+    ...config,
+    timer: { workSeconds, intervalRestSeconds, roundBreakSeconds },
+  }
 
   const encoded = Buffer.from(JSON.stringify(legacyConfig), 'utf8').toString(
     'base64url',
@@ -317,10 +321,9 @@ test('share URL helpers write and read the config query parameter', () => {
   const config = createDefaultConfig()
   config.people = [{ id: 'p1', name: 'Alice', active: true }]
 
-  const shareUrl = createShareUrl(
-    config,
-    'https://example.test/workout?existing=1',
-  )
+  const baseUrl = new URL('https://example.test/workout')
+  baseUrl.searchParams.set('existing', '1')
+  const shareUrl = createShareUrl(config, baseUrl)
   const parsedUrl = new URL(shareUrl)
   const restored = readConfigFromUrl(shareUrl)
 

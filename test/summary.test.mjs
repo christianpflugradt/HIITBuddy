@@ -22,7 +22,7 @@ test('workout summary reports rounds, participants, exercises, and elapsed time'
   ]
   config.selectedExerciseIds = ['rowing', 'wall_balls']
 
-  const started = createWorkoutSession(config, 1_000)
+  const started = createWorkoutSession(config, 1000)
   const work = advanceAfterCountdown(started, 31_000)
   const breakSession = enterRoundBreak(work, 71_000, 'completed')
   const finished = finishWorkout(breakSession, 126_000)
