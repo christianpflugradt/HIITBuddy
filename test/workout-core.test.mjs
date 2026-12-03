@@ -4,12 +4,10 @@ import assert from 'node:assert/strict'
 import { createDefaultConfig } from '../dist/config/default-config.js'
 import {
   createAssignmentsForConfig,
-  getExerciseCoverageForPerson,
   getSelectedExercises,
   getWorkIntervalsPerRound,
 } from '../dist/workout/scheduler.js'
 import {
-  advanceAfterCountdown,
   advanceIfPhaseComplete,
   createWorkoutSession,
   extendCurrentPhase,
@@ -18,11 +16,7 @@ import {
   skipCurrentExercise,
   skipToRoundBreak,
 } from '../dist/workout/session.js'
-import {
-  createTimerState,
-  extendTimer,
-  getTimerSnapshot,
-} from '../dist/workout/timer.js'
+import { getTimerSnapshot } from '../dist/workout/timer.js'
 
 const createConfigWithPeople = () => {
   const config = createDefaultConfig()
@@ -67,10 +61,13 @@ test('scheduler assigns unique exercises and covers every selected station per p
   }
 
   for (const personId of ['alice', 'ben', 'cara']) {
-    assert.deepEqual(
-      new Set(getExerciseCoverageForPerson(config, personId, 0)),
-      new Set(config.selectedExerciseIds),
+    const coverage = selectedExercises.map(
+      (_, intervalIndex) =>
+        createAssignmentsForConfig(config, 0, intervalIndex).find(
+          (assignment) => assignment.personId === personId,
+        )?.exerciseId,
     )
+    assert.deepEqual(new Set(coverage), new Set(config.selectedExerciseIds))
   }
 })
 
@@ -105,11 +102,8 @@ test('scheduler rejects more active people than selected exercises', () => {
 })
 
 // @verifies REQ-0012
-test('timer snapshot uses monotonic elapsed time and repeatable extensions', () => {
-  const timer = createTimerState({
-    startedAt: 1000,
-    baseDurationSeconds: 40,
-  })
+test('timer snapshot uses monotonic elapsed time', () => {
+  const timer = { startedAt: 1000, baseDurationSeconds: 40, addedSeconds: 0 }
 
   assert.deepEqual(getTimerSnapshot(timer, 1000), {
     elapsedSeconds: 0,
@@ -121,18 +115,6 @@ test('timer snapshot uses monotonic elapsed time and repeatable extensions', () 
   assert.equal(getTimerSnapshot(timer, 40_500).remainingSeconds, 1)
   assert.equal(getTimerSnapshot(timer, 41_000).remainingSeconds, 0)
   assert.equal(getTimerSnapshot(timer, 41_000).isComplete, true)
-
-  const extended = extendTimer(extendTimer(timer, 5), 10)
-  assert.equal(extended.addedSeconds, 15)
-  assert.equal(getTimerSnapshot(extended, 41_000).remainingSeconds, 15)
-
-  const almostMaxed = createTimerState({
-    startedAt: 1000,
-    baseDurationSeconds: 290,
-  })
-  const capped = extendTimer(almostMaxed, 20)
-  assert.equal(capped.addedSeconds, 10)
-  assert.equal(getTimerSnapshot(capped, 1000).totalSeconds, 300)
 })
 
 // @verifies REQ-0013
@@ -146,15 +128,15 @@ test('session advances through start, work, rest, completed round break, and nex
   assert.equal(initial.roundIndex, 0)
   assert.equal(initial.intervalIndex, 0)
 
-  const firstWork = advanceAfterCountdown(initial, 12_000)
+  const firstWork = advanceIfPhaseComplete(initial, 12_000)
   assert.equal(firstWork.phase, 'work')
   assert.equal(firstWork.phaseDurationSeconds, 40)
 
-  const rest = advanceAfterCountdown(firstWork, 70_000)
+  const rest = advanceIfPhaseComplete(firstWork, 70_000)
   assert.equal(rest.phase, 'interval_rest')
   assert.equal(rest.phaseDurationSeconds, 20)
 
-  const nextWork = advanceAfterCountdown(rest, 90_000)
+  const nextWork = advanceIfPhaseComplete(rest, 90_000)
   assert.equal(nextWork.phase, 'work')
   assert.equal(nextWork.intervalIndex, 1)
 
@@ -162,13 +144,13 @@ test('session advances through start, work, rest, completed round break, and nex
     ...nextWork,
     intervalIndex: 3,
   }
-  const roundBreak = advanceAfterCountdown(finalWork, 130_000)
+  const roundBreak = advanceIfPhaseComplete(finalWork, 130_000)
   assert.equal(roundBreak.phase, 'round_break')
   assert.equal(roundBreak.completedRounds, 1)
   assert.equal(roundBreak.abandonedRounds, 0)
   assert.equal(roundBreak.phaseDurationSeconds, 90)
 
-  const nextRound = advanceAfterCountdown(roundBreak, 220_000)
+  const nextRound = advanceIfPhaseComplete(roundBreak, 220_000)
   assert.equal(nextRound.phase, 'work')
   assert.equal(nextRound.roundIndex, 1)
   assert.equal(nextRound.intervalIndex, 0)
@@ -177,7 +159,10 @@ test('session advances through start, work, rest, completed round break, and nex
 // @verifies REQ-0014
 test('session skip exercise goes to rest or completed round break', () => {
   const config = createConfigWithPeople()
-  const initial = advanceAfterCountdown(createWorkoutSession(config, 0), 30_000)
+  const initial = advanceIfPhaseComplete(
+    createWorkoutSession(config, 0),
+    30_000,
+  )
   const rest = skipCurrentExercise(initial, 31_000)
 
   assert.equal(rest.phase, 'interval_rest')
@@ -197,7 +182,10 @@ test('session skip exercise goes to rest or completed round break', () => {
 // @verifies REQ-0015, REQ-0017
 test('session skip to round break records abandoned rounds and finish is only available there', () => {
   const config = createConfigWithPeople()
-  const initial = advanceAfterCountdown(createWorkoutSession(config, 0), 30_000)
+  const initial = advanceIfPhaseComplete(
+    createWorkoutSession(config, 0),
+    30_000,
+  )
   const abandonedBreak = skipToRoundBreak(initial, 31_000)
 
   assert.equal(abandonedBreak.phase, 'round_break')
@@ -217,7 +205,10 @@ test('session skip to round break records abandoned rounds and finish is only av
 // @verifies REQ-0016
 test('session extensions apply only to rest phases and phase completion honors added seconds', () => {
   const config = createConfigWithPeople()
-  const initial = advanceAfterCountdown(createWorkoutSession(config, 0), 30_000)
+  const initial = advanceIfPhaseComplete(
+    createWorkoutSession(config, 0),
+    30_000,
+  )
   const rest = skipCurrentExercise(initial, 31_000)
   const extendedRest = extendCurrentPhase(extendCurrentPhase(rest, 5), 10)
 
@@ -230,7 +221,7 @@ test('session extensions apply only to rest phases and phase completion honors a
 
   const longRestConfig = createConfigWithPeople()
   longRestConfig.timer.intervalRestSeconds = 290
-  const longRestInitial = advanceAfterCountdown(
+  const longRestInitial = advanceIfPhaseComplete(
     createWorkoutSession(longRestConfig, 0),
     30_000,
   )

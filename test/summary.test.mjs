@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 
 import { createDefaultConfig } from '../dist/config/default-config.js'
 import {
-  advanceAfterCountdown,
+  advanceIfPhaseComplete,
   createWorkoutSession,
-  enterRoundBreak,
   finishWorkout,
+  skipCurrentExercise,
 } from '../dist/workout/session.js'
 import {
   formatElapsedTime,
@@ -23,8 +23,11 @@ test('workout summary reports rounds, participants, exercises, and elapsed time'
   config.selectedExerciseIds = ['rowing', 'wall_balls']
 
   const started = createWorkoutSession(config, 1000)
-  const work = advanceAfterCountdown(started, 31_000)
-  const breakSession = enterRoundBreak(work, 71_000, 'completed')
+  const work = advanceIfPhaseComplete(started, 31_000)
+  const breakSession = skipCurrentExercise(
+    { ...work, intervalIndex: 1 },
+    71_000,
+  )
   const finished = finishWorkout(breakSession, 126_000)
   const summary = getWorkoutSummary(finished)
 

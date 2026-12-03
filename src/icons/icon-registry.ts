@@ -1,4 +1,5 @@
 import type { IconAsset } from '../domain/types.js'
+
 import { SVG_ICON_DEFINITIONS, type SvgIconDefinition } from './svg-icons.js'
 
 interface RenderIconOptions {
@@ -34,7 +35,9 @@ const renderDefinition = (
 const EXERCISE_ICON_IDS = SVG_ICON_DEFINITIONS.map(
   (definition) => definition.id,
 )
+
 const AUTO_ICON_ID = 'auto'
+
 const CONCRETE_EXERCISE_ICON_IDS = EXERCISE_ICON_IDS.filter(
   (iconId) => iconId !== AUTO_ICON_ID,
 )
@@ -58,9 +61,16 @@ const getRandomIndex = (length: number): number => {
   return Math.floor(Math.random() * length)
 }
 
-export const getIconDefinition = (
-  iconId: string,
-): SvgIconDefinition | undefined => iconDefinitionById.get(iconId)
+const getIconDefinition = (iconId: string): SvgIconDefinition | undefined =>
+  iconDefinitionById.get(iconId)
+
+const getIconAssets = (): IconAsset[] =>
+  SVG_ICON_DEFINITIONS.map((definition) => ({
+    id: definition.id,
+    label: definition.label,
+    tags: [...definition.tags],
+    svg: renderDefinition(definition),
+  }))
 
 export const hasIcon = (iconId: string): boolean =>
   iconDefinitionById.has(iconId)
@@ -96,29 +106,6 @@ export const getUniqueRandomConcreteIconIds = (
   return selectedIconIds
 }
 
-export const getIconAssets = (): IconAsset[] =>
-  SVG_ICON_DEFINITIONS.map((definition) => ({
-    id: definition.id,
-    label: definition.label,
-    tags: [...definition.tags],
-    svg: renderDefinition(definition),
-  }))
-
-export const getIconAsset = (iconId: string): IconAsset | undefined => {
-  const definition = getIconDefinition(iconId)
-
-  if (!definition) {
-    return undefined
-  }
-
-  return {
-    id: definition.id,
-    label: definition.label,
-    tags: [...definition.tags],
-    svg: renderDefinition(definition),
-  }
-}
-
 export const renderExerciseIcon = (
   iconId: string,
   options: RenderIconOptions = {},
@@ -152,5 +139,6 @@ export const findIconAssets = (query: string): IconAsset[] => {
   }))
 }
 
-export { EXERCISE_ICON_IDS, AUTO_ICON_ID, CONCRETE_EXERCISE_ICON_IDS }
+export { AUTO_ICON_ID }
+
 export type { RenderIconOptions }

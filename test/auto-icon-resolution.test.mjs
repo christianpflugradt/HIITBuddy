@@ -3,10 +3,11 @@ import assert from 'node:assert/strict'
 
 import { createDefaultConfig } from '../dist/config/default-config.js'
 import { resolveAutoExerciseIcons } from '../dist/icons/auto-icon-resolution.js'
-import {
-  AUTO_ICON_ID,
-  CONCRETE_EXERCISE_ICON_IDS,
-} from '../dist/icons/icon-registry.js'
+import { AUTO_ICON_ID, findIconAssets } from '../dist/icons/icon-registry.js'
+
+const CONCRETE_EXERCISE_ICON_IDS = findIconAssets('')
+  .map((icon) => icon.id)
+  .filter((iconId) => iconId !== AUTO_ICON_ID)
 
 // @verifies REQ-0026
 test('auto exercise icons resolve uniquely against workout icons', () => {

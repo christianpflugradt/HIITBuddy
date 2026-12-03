@@ -1,18 +1,20 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import { DEFAULT_EXERCISES } from '../dist/config/default-config.js'
+import { createDefaultConfig } from '../dist/config/default-config.js'
 import {
   AUTO_ICON_ID,
-  CONCRETE_EXERCISE_ICON_IDS,
-  EXERCISE_ICON_IDS,
   findIconAssets,
-  getIconAsset,
-  getIconAssets,
   getUniqueRandomConcreteIconIds,
   hasIcon,
   renderExerciseIcon,
 } from '../dist/icons/icon-registry.js'
+
+const allIcons = findIconAssets('')
+const EXERCISE_ICON_IDS = allIcons.map((icon) => icon.id)
+const CONCRETE_EXERCISE_ICON_IDS = EXERCISE_ICON_IDS.filter(
+  (iconId) => iconId !== AUTO_ICON_ID,
+)
 
 test('icon registry contains HYROX defaults plus custom exercise examples', () => {
   const expectedIds = [
@@ -70,7 +72,6 @@ test('icon registry contains HYROX defaults plus custom exercise examples', () =
 
   assert.deepEqual(EXERCISE_ICON_IDS, expectedIds)
   assert.equal(EXERCISE_ICON_IDS.length, 50)
-  assert.equal(getIconAssets().length, expectedIds.length)
   assert.equal(AUTO_ICON_ID, 'auto')
   assert.equal(CONCRETE_EXERCISE_ICON_IDS.includes(AUTO_ICON_ID), false)
   assert.equal(CONCRETE_EXERCISE_ICON_IDS.length, expectedIds.length - 1)
@@ -80,7 +81,7 @@ test('icon registry contains HYROX defaults plus custom exercise examples', () =
 })
 
 test('every default exercise references an available icon', () => {
-  for (const exercise of DEFAULT_EXERCISES) {
+  for (const exercise of createDefaultConfig().exercises) {
     assert.equal(
       hasIcon(exercise.iconId),
       true,
@@ -108,7 +109,7 @@ test('unique random concrete icon selection excludes reserved icons and duplicat
 })
 
 test('rendered icons are inline SVGs without text or external image references', () => {
-  for (const icon of getIconAssets()) {
+  for (const icon of allIcons) {
     assert.match(icon.svg, /^<svg /u)
     assert.match(icon.svg, /viewBox="0 0 64 64"/u)
     assert.match(icon.svg, /stroke-linecap="round"/u)
@@ -147,6 +148,5 @@ test('icon search matches labels, ids, and tags', () => {
     findIconAssets('auto').map((icon) => icon.id),
     ['auto'],
   )
-  assert.equal(findIconAssets('').length, getIconAssets().length)
-  assert.equal(getIconAsset('rowing')?.label, 'Rowing')
+  assert.equal(findIconAssets('rowing')[0]?.label, 'Rowing')
 })

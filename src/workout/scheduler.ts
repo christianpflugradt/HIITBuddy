@@ -5,34 +5,14 @@ import type {
   WorkoutConfig,
 } from '../domain/types.js'
 
-export interface ScheduleInput {
+interface ScheduleInput {
   activePeople: Person[]
   selectedExercises: Exercise[]
   roundIndex: number
   intervalIndex: number
 }
 
-export const getActivePeople = (config: WorkoutConfig): Person[] =>
-  config.people.filter((person) => person.active)
-
-export const getSelectedExercises = (config: WorkoutConfig): Exercise[] => {
-  const exerciseById = new Map(
-    config.exercises.map((exercise) => [exercise.id, exercise]),
-  )
-  return config.selectedExerciseIds
-    .map((exerciseId) => exerciseById.get(exerciseId))
-    .filter((exercise): exercise is Exercise => Boolean(exercise))
-}
-
-export const getWorkIntervalsPerRound = (config: WorkoutConfig): number =>
-  getSelectedExercises(config).length
-
-export const isFinalIntervalOfRound = (
-  config: WorkoutConfig,
-  intervalIndex: number,
-): boolean => intervalIndex === getWorkIntervalsPerRound(config) - 1
-
-export const assertScheduleInput = ({
+const assertScheduleInput = ({
   activePeople,
   selectedExercises,
   intervalIndex,
@@ -67,7 +47,7 @@ export const assertScheduleInput = ({
   }
 }
 
-export const getExerciseIndexForPerson = ({
+const getExerciseIndexForPerson = ({
   personIndex,
   intervalIndex,
   roundIndex,
@@ -87,7 +67,7 @@ export const getExerciseIndexForPerson = ({
   return (intervalIndex + personIndex + roundIndex) % selectedExerciseCount
 }
 
-export const createAssignments = (input: ScheduleInput): Assignment[] => {
+const createAssignments = (input: ScheduleInput): Assignment[] => {
   assertScheduleInput(input)
 
   return input.activePeople.map((person, personIndex) => {
@@ -114,6 +94,26 @@ export const createAssignments = (input: ScheduleInput): Assignment[] => {
   })
 }
 
+export const getActivePeople = (config: WorkoutConfig): Person[] =>
+  config.people.filter((person) => person.active)
+
+export const getSelectedExercises = (config: WorkoutConfig): Exercise[] => {
+  const exerciseById = new Map(
+    config.exercises.map((exercise) => [exercise.id, exercise]),
+  )
+  return config.selectedExerciseIds
+    .map((exerciseId) => exerciseById.get(exerciseId))
+    .filter((exercise): exercise is Exercise => Boolean(exercise))
+}
+
+export const getWorkIntervalsPerRound = (config: WorkoutConfig): number =>
+  getSelectedExercises(config).length
+
+export const isFinalIntervalOfRound = (
+  config: WorkoutConfig,
+  intervalIndex: number,
+): boolean => intervalIndex === getWorkIntervalsPerRound(config) - 1
+
 export const createAssignmentsForConfig = (
   config: WorkoutConfig,
   roundIndex: number,
@@ -125,30 +125,3 @@ export const createAssignmentsForConfig = (
     roundIndex,
     intervalIndex,
   })
-
-export const getExerciseCoverageForPerson = (
-  config: WorkoutConfig,
-  personId: string,
-  roundIndex: number,
-): string[] => {
-  const intervalsPerRound = getWorkIntervalsPerRound(config)
-  const coverage: string[] = []
-
-  for (
-    let intervalIndex = 0;
-    intervalIndex < intervalsPerRound;
-    intervalIndex += 1
-  ) {
-    const assignment = createAssignmentsForConfig(
-      config,
-      roundIndex,
-      intervalIndex,
-    ).find((item) => item.personId === personId)
-
-    if (assignment) {
-      coverage.push(assignment.exerciseId)
-    }
-  }
-
-  return coverage
-}

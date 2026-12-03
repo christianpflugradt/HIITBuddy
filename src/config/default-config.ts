@@ -6,14 +6,14 @@ import {
   type WorkoutConfig,
 } from '../domain/types.js'
 
-export const DEFAULT_TIMER_SETTINGS: TimerSettings = {
+const DEFAULT_TIMER_SETTINGS: TimerSettings = {
   getReadySeconds: DEFAULT_GET_READY_SECONDS,
   workSeconds: 40,
   intervalRestSeconds: 20,
   roundBreakSeconds: 90,
 }
 
-export const DEFAULT_EXERCISES: Exercise[] = [
+const DEFAULT_EXERCISES: Exercise[] = [
   {
     id: 'skierg',
     name: 'SkiErg',
@@ -72,7 +72,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
   },
 ]
 
-export const DEFAULT_SELECTED_EXERCISE_IDS: string[] = []
+const DEFAULT_SELECTED_EXERCISE_IDS: string[] = []
 
 export const createDefaultConfig = (): WorkoutConfig => ({
   schemaVersion: SCHEMA_VERSION,

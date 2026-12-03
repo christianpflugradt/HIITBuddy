@@ -1,18 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import {
-  DEFAULT_EXERCISES,
-  DEFAULT_SELECTED_EXERCISE_IDS,
-  DEFAULT_TIMER_SETTINGS,
-  createDefaultConfig,
-} from '../dist/config/default-config.js'
+import { createDefaultConfig } from '../dist/config/default-config.js'
 import {
   CONFIG_QUERY_PARAMETER,
   createShareUrl,
-  decodeConfig,
-  decodeConfigOrDefault,
-  encodeConfig,
   readConfigFromUrl,
 } from '../dist/domain/share-link.js'
 import {
@@ -22,12 +14,21 @@ import {
   validateStartWorkout,
 } from '../dist/domain/validation.js'
 
+const encodeConfig = (config) =>
+  new URL(createShareUrl(config, 'https://example.test/')).searchParams.get(
+    CONFIG_QUERY_PARAMETER,
+  )
+const decodeConfigFromParameter = (encoded) =>
+  readConfigFromUrl(
+    `https://example.test/?${CONFIG_QUERY_PARAMETER}=${encoded}`,
+  )
+
 // @verifies REQ-0004, REQ-0007
 test('default config contains the eight HYROX stations and no running station', () => {
   const config = createDefaultConfig()
 
-  assert.equal(DEFAULT_EXERCISES.length, 8)
-  assert.deepEqual(DEFAULT_TIMER_SETTINGS, {
+  assert.equal(config.exercises.length, 8)
+  assert.deepEqual(config.timer, {
     getReadySeconds: 30,
     workSeconds: 40,
     intervalRestSeconds: 20,
@@ -43,7 +44,7 @@ test('default config contains the eight HYROX stations and no running station', 
     activePeople: { min: 1, max: 12 },
     selectedExercises: { max: 20 },
   })
-  assert.deepEqual(config.selectedExerciseIds, DEFAULT_SELECTED_EXERCISE_IDS)
+  assert.deepEqual(config.selectedExerciseIds, [])
   assert.equal(config.people.length, 0)
   assert.equal(
     config.exercises.some(
@@ -271,9 +272,8 @@ test('share link codec round-trips config data and falls back on invalid payload
   }
 
   const encoded = encodeConfig(config)
-  const decoded = decodeConfig(encoded)
+  const decoded = decodeConfigFromParameter(encoded)
 
-  assert.ok(decoded)
   assert.deepEqual(decoded.people, config.people)
   assert.deepEqual(
     decoded.exercises.map(({ id, name, iconId }) => ({ id, name, iconId })),
@@ -285,7 +285,7 @@ test('share link codec round-trips config data and falls back on invalid payload
   assert.equal(encoded.includes('/'), false)
   assert.equal(encoded.includes('='), false)
   assert.deepEqual(
-    decodeConfigOrDefault('not valid base64'),
+    decodeConfigFromParameter('not valid base64'),
     createDefaultConfig(),
   )
 })
@@ -302,9 +302,8 @@ test('share link codec restores legacy timer payloads without get ready seconds'
   const encoded = Buffer.from(JSON.stringify(legacyConfig), 'utf8').toString(
     'base64url',
   )
-  const decoded = decodeConfig(encoded)
+  const decoded = decodeConfigFromParameter(encoded)
 
-  assert.ok(decoded)
   assert.equal(decoded.timer.getReadySeconds, 30)
   assert.equal(decoded.timer.workSeconds, 40)
 
@@ -312,8 +311,7 @@ test('share link codec restores legacy timer payloads without get ready seconds'
   const offStep = Buffer.from(JSON.stringify(legacyConfig), 'utf8').toString(
     'base64url',
   )
-  assert.equal(decodeConfig(offStep), null)
-  assert.deepEqual(decodeConfigOrDefault(offStep), createDefaultConfig())
+  assert.deepEqual(decodeConfigFromParameter(offStep), createDefaultConfig())
 })
 
 // @verifies REQ-0008
@@ -332,6 +330,6 @@ test('share URL helpers write and read the config query parameter', () => {
   assert.deepEqual(restored.people, config.people)
   assert.deepEqual(
     readConfigFromUrl('https://example.test/').selectedExerciseIds,
-    DEFAULT_SELECTED_EXERCISE_IDS,
+    [],
   )
 })

@@ -21,7 +21,7 @@ const createId = (prefix: string): string => {
   return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
 }
 
-export const cloneConfig = (config: WorkoutConfig): WorkoutConfig => ({
+const cloneConfig = (config: WorkoutConfig): WorkoutConfig => ({
   ...config,
   people: config.people.map((person) => ({ ...person })),
   exercises: config.exercises.map((exercise) => ({ ...exercise })),
@@ -30,16 +30,13 @@ export const cloneConfig = (config: WorkoutConfig): WorkoutConfig => ({
   ...(config.ui ? { ui: { ...config.ui } } : {}),
 })
 
-export const createPerson = (name: string, active = true): Person => ({
+const createPerson = (name: string, active = true): Person => ({
   id: createId('person'),
   name: name.trim().slice(0, 40),
   active,
 })
 
-export const createCustomExercise = (
-  name: string,
-  iconId: string,
-): Exercise => ({
+const createCustomExercise = (name: string, iconId: string): Exercise => ({
   id: createId('exercise'),
   name: name.trim().slice(0, 48),
   iconId,

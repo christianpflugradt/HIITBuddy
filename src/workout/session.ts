@@ -3,27 +3,16 @@ import type {
   WorkoutConfig,
   WorkoutSession,
 } from '../domain/types.js'
+
 import { getCappedAddedSeconds, getTimerSnapshot } from './timer.js'
+
 import { isFinalIntervalOfRound } from './scheduler.js'
 
-export type RoundBreakReason = 'completed' | 'abandoned'
+type RoundBreakReason = 'completed' | 'abandoned'
 
-export const ROUND_BREAK_ASSIGNMENT_PREVIEW_SECONDS = 30
+const ROUND_BREAK_ASSIGNMENT_PREVIEW_SECONDS = 30
 
-export const shouldShowRoundBreakAssignmentPreview = ({
-  phase,
-  remainingSeconds,
-  totalSeconds,
-}: {
-  phase: SessionPhase
-  remainingSeconds: number
-  totalSeconds: number
-}): boolean =>
-  phase === 'round_break' &&
-  (totalSeconds <= ROUND_BREAK_ASSIGNMENT_PREVIEW_SECONDS ||
-    remainingSeconds <= ROUND_BREAK_ASSIGNMENT_PREVIEW_SECONDS)
-
-export const getPhaseDurationSeconds = (
+const getPhaseDurationSeconds = (
   config: WorkoutConfig,
   phase: SessionPhase,
 ): number => {
@@ -42,23 +31,7 @@ export const getPhaseDurationSeconds = (
   }
 }
 
-export const createWorkoutSession = (
-  config: WorkoutConfig,
-  now: DOMHighResTimeStamp,
-): WorkoutSession => ({
-  config,
-  phase: 'round_start',
-  roundIndex: 0,
-  intervalIndex: 0,
-  phaseStartedAt: now,
-  phaseDurationSeconds: getPhaseDurationSeconds(config, 'round_start'),
-  addedSeconds: 0,
-  sessionStartedAt: now,
-  completedRounds: 0,
-  abandonedRounds: 0,
-})
-
-export const enterPhase = (
+const enterPhase = (
   session: WorkoutSession,
   phase: SessionPhase,
   now: DOMHighResTimeStamp,
@@ -75,6 +48,76 @@ export const enterPhase = (
   phaseStartedAt: now,
   phaseDurationSeconds: getPhaseDurationSeconds(session.config, phase),
   addedSeconds: 0,
+})
+
+const enterIntervalRest = (
+  session: WorkoutSession,
+  now: DOMHighResTimeStamp,
+): WorkoutSession => enterPhase(session, 'interval_rest', now)
+
+const enterRoundBreak = (
+  session: WorkoutSession,
+  now: DOMHighResTimeStamp,
+  reason: RoundBreakReason,
+): WorkoutSession =>
+  enterPhase(session, 'round_break', now, {
+    completedRounds: session.completedRounds + (reason === 'completed' ? 1 : 0),
+    abandonedRounds: session.abandonedRounds + (reason === 'abandoned' ? 1 : 0),
+  })
+
+const advanceAfterCountdown = (
+  session: WorkoutSession,
+  now: DOMHighResTimeStamp,
+): WorkoutSession => {
+  switch (session.phase) {
+    case 'round_start':
+      return enterPhase(session, 'work', now)
+    case 'work':
+      return isFinalIntervalOfRound(session.config, session.intervalIndex)
+        ? enterRoundBreak(session, now, 'completed')
+        : enterIntervalRest(session, now)
+    case 'interval_rest':
+      return enterPhase(session, 'work', now, {
+        intervalIndex: session.intervalIndex + 1,
+      })
+    case 'round_break':
+      return enterPhase(session, 'work', now, {
+        roundIndex: session.roundIndex + 1,
+        intervalIndex: 0,
+      })
+    case 'setup':
+    case 'summary':
+      return session
+  }
+}
+
+export const shouldShowRoundBreakAssignmentPreview = ({
+  phase,
+  remainingSeconds,
+  totalSeconds,
+}: {
+  phase: SessionPhase
+  remainingSeconds: number
+  totalSeconds: number
+}): boolean =>
+  phase === 'round_break' &&
+  (totalSeconds <= ROUND_BREAK_ASSIGNMENT_PREVIEW_SECONDS ||
+    remainingSeconds <= ROUND_BREAK_ASSIGNMENT_PREVIEW_SECONDS)
+
+export const createWorkoutSession = (
+  config: WorkoutConfig,
+  now: DOMHighResTimeStamp,
+): WorkoutSession => ({
+  config,
+  phase: 'round_start',
+  roundIndex: 0,
+  intervalIndex: 0,
+  phaseStartedAt: now,
+  phaseDurationSeconds: getPhaseDurationSeconds(config, 'round_start'),
+  addedSeconds: 0,
+  sessionStartedAt: now,
+  completedRounds: 0,
+  abandonedRounds: 0,
 })
 
 export const extendCurrentPhase = (
@@ -98,21 +141,6 @@ export const extendCurrentPhase = (
     ),
   }
 }
-
-export const enterIntervalRest = (
-  session: WorkoutSession,
-  now: DOMHighResTimeStamp,
-): WorkoutSession => enterPhase(session, 'interval_rest', now)
-
-export const enterRoundBreak = (
-  session: WorkoutSession,
-  now: DOMHighResTimeStamp,
-  reason: RoundBreakReason,
-): WorkoutSession =>
-  enterPhase(session, 'round_break', now, {
-    completedRounds: session.completedRounds + (reason === 'completed' ? 1 : 0),
-    abandonedRounds: session.abandonedRounds + (reason === 'abandoned' ? 1 : 0),
-  })
 
 export const skipCurrentExercise = (
   session: WorkoutSession,
@@ -149,32 +177,6 @@ export const finishWorkout = (
   return {
     ...enterPhase(session, 'summary', now),
     finishedAt: now,
-  }
-}
-
-export const advanceAfterCountdown = (
-  session: WorkoutSession,
-  now: DOMHighResTimeStamp,
-): WorkoutSession => {
-  switch (session.phase) {
-    case 'round_start':
-      return enterPhase(session, 'work', now)
-    case 'work':
-      return isFinalIntervalOfRound(session.config, session.intervalIndex)
-        ? enterRoundBreak(session, now, 'completed')
-        : enterIntervalRest(session, now)
-    case 'interval_rest':
-      return enterPhase(session, 'work', now, {
-        intervalIndex: session.intervalIndex + 1,
-      })
-    case 'round_break':
-      return enterPhase(session, 'work', now, {
-        roundIndex: session.roundIndex + 1,
-        intervalIndex: 0,
-      })
-    case 'setup':
-    case 'summary':
-      return session
   }
 }
 

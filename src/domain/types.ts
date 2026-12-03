@@ -1,4 +1,7 @@
+type ThemePreference = 'system' | 'light' | 'dark'
+
 export const SCHEMA_VERSION = 1
+
 export const DEFAULT_GET_READY_SECONDS = 30
 
 export interface Person {
@@ -21,8 +24,6 @@ export interface TimerSettings {
   intervalRestSeconds: number
   roundBreakSeconds: number
 }
-
-export type ThemePreference = 'system' | 'light' | 'dark'
 
 export interface UiPreferences {
   theme?: ThemePreference

@@ -15,34 +15,6 @@ export interface TimerState {
   addedSeconds: number
 }
 
-export const createTimerState = ({
-  startedAt,
-  baseDurationSeconds,
-  addedSeconds = 0,
-}: {
-  startedAt: DOMHighResTimeStamp
-  baseDurationSeconds: number
-  addedSeconds?: number
-}): TimerState => {
-  if (!Number.isFinite(startedAt)) {
-    throw new RangeError('startedAt must be finite.')
-  }
-
-  if (!Number.isFinite(baseDurationSeconds) || baseDurationSeconds < 0) {
-    throw new RangeError('baseDurationSeconds must be a non-negative number.')
-  }
-
-  if (!Number.isFinite(addedSeconds) || addedSeconds < 0) {
-    throw new RangeError('addedSeconds must be a non-negative number.')
-  }
-
-  return {
-    startedAt,
-    baseDurationSeconds,
-    addedSeconds,
-  }
-}
-
 export const getTimerSnapshot = (
   timer: TimerState,
   now: DOMHighResTimeStamp,
@@ -67,19 +39,4 @@ export const getCappedAddedSeconds = (
 ) => {
   const maxAddedSeconds = Math.max(0, MAX_TIMER_SECONDS - baseDurationSeconds)
   return Math.min(maxAddedSeconds, addedSeconds + extensionSeconds)
-}
-
-export const extendTimer = (timer: TimerState, seconds: number): TimerState => {
-  if (!Number.isFinite(seconds) || seconds < 0) {
-    throw new RangeError('Extension seconds must be a non-negative number.')
-  }
-
-  return {
-    ...timer,
-    addedSeconds: getCappedAddedSeconds(
-      timer.baseDurationSeconds,
-      timer.addedSeconds,
-      seconds,
-    ),
-  }
 }

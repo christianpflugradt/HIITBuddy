@@ -69,12 +69,12 @@ const toSharePayload = (config: WorkoutConfig): WorkoutConfig => {
   return payload
 }
 
-export const encodeConfig = (config: WorkoutConfig): string => {
+const encodeConfig = (config: WorkoutConfig): string => {
   const json = JSON.stringify(toSharePayload(config))
   return toBase64Url(bytesToBase64(textEncoder.encode(json)))
 }
 
-export const decodeConfig = (encodedConfig: string): WorkoutConfig | null => {
+const decodeConfig = (encodedConfig: string): WorkoutConfig | null => {
   try {
     const json = textDecoder.decode(base64ToBytes(fromBase64Url(encodedConfig)))
     const validation = validateConfig(JSON.parse(json))
@@ -84,7 +84,7 @@ export const decodeConfig = (encodedConfig: string): WorkoutConfig | null => {
   }
 }
 
-export const decodeConfigOrDefault = (
+const decodeConfigOrDefault = (
   encodedConfig: string | null | undefined,
 ): WorkoutConfig => {
   if (!encodedConfig) {

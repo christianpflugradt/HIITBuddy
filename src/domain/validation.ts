@@ -592,14 +592,5 @@ export const validateStartWorkout = (
   }
 }
 
-export const isWorkoutStartable = (config: WorkoutConfig) =>
-  validateStartWorkout(config).valid
-
 export { TIMER_LIMITS, START_LIMITS, START_VALIDATION_MESSAGES }
-export type {
-  StartValidationIssueCode,
-  ConfigValidationIssueCode,
-  ValidationIssue,
-  ConfigValidationResult,
-  StartValidationResult,
-}
+export type { ConfigValidationResult, StartValidationResult }
