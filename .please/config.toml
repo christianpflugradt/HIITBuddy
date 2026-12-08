@@ -55,7 +55,7 @@ ref = "a3f306e723bfddc0cb3b9e16cf97142c7f9d7a7e"
 [[imports]]
 git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/typescript"
-ref = "d33ad2cb5356a1abeea3f26bd5e3374ab870eac5"
+ref = "75da7113876b94dc417927447103bb1df78c9f53"
 
 [[adapter_imports]]
 id = "gemini-flash-lite"
