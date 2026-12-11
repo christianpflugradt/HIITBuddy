@@ -33,7 +33,7 @@ run = [
 description = "Format, then lint and type-check TypeScript and Python sources"
 run = [
   "mise run format",
-  "git ls-files -z --cached --others --exclude-standard '*.ts' '*.tsx' '*.mts' '*.cts' '*.js' '*.jsx' '*.mjs' '*.cjs' | xargs -0 -r biome lint --config-path=biome.jsonc --vcs-enabled=false --",
+  "tools/lint-typescript.sh",
   "node_modules/.bin/tsc --project tsconfig.json --noEmit --checkJs false",
   "knip --config knip.jsonc --no-progress",
   "knip --config knip.jsonc --no-progress --production",
