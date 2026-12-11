@@ -32,6 +32,5 @@ mise exec -- please sync --yes
 - `mise run format` formats JavaScript, TypeScript, Python and shell scripts.
   The Git hooks use the shared TypeScript and Python rulesets for formatting,
   lint and type checks.
-- `mise run verify` runs the deterministic repository checks.
 - [Why](why/README.md) defines the product requirements, decisions, component
   boundaries and share-link contract.
