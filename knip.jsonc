@@ -2,7 +2,7 @@
   "entry": [
     "src/main.ts!",
     "src/public/service-worker.js!",
-    "scripts/{build,browser-verification,layout-audit}.mjs",
+    "scripts/{build,browser-runner,browser-verification,layout-audit}.mjs",
     "test/*.test.mjs"
   ],
   "project": ["src/**/*.{ts,js}!", "scripts/*.mjs", "test/*.test.mjs"],

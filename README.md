@@ -29,6 +29,11 @@ mise exec -- please sync --yes
 ```
 
 - `mise exec -- npm run dev` builds and serves the current checkout.
+  The manual server defaults to port 8080.
+- `mise exec -- npm run test:browser` runs the browser tests and
+  `mise exec -- npm run audit:layout` saves layout screenshots and a report
+  under `tmp/layout-audit/`. Each command starts its own server on a free
+  loopback port and limits verification to five minutes.
 - `mise run format` formats JavaScript, TypeScript, Python and shell scripts.
   The Git hooks use the shared TypeScript and Python rulesets for formatting,
   lint and type checks.

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(fileURLToPath(new URL('../dist', import.meta.url)))
 const port = Number.parseInt(process.env.PORT ?? '8080', 10)
+const verification = process.argv.includes('--verification')
 
 const contentTypes = new Map([
   ['.css', 'text/css; charset=utf-8'],
@@ -56,7 +57,7 @@ const send = (
 }
 
 const resolveRequestPath = (requestUrl) => {
-  const url = new URL(requestUrl ?? '/', `http://localhost:${port}`)
+  const url = new URL(requestUrl ?? '/', 'http://localhost')
   const decodedPath = decodeURIComponent(url.pathname)
   const normalizedPath = normalize(decodedPath).replace(
     parentSegmentsPattern,
@@ -114,6 +115,15 @@ const server = createServer(async (request, response) => {
   }
 })
 
-server.listen(port, () => {
-  console.log(`HIITBuddy static server listening on http://localhost:${port}`)
+if (verification) {
+  // The runner's pipe closes even if the runner is killed without cleanup.
+  process.stdin.once('end', () => process.exit())
+  process.stdin.resume()
+}
+
+const host = verification ? '127.0.0.1' : undefined
+server.listen({ port, host }, () => {
+  console.log(
+    `HIITBuddy static server listening on http://${host ?? 'localhost'}:${server.address().port}`,
+  )
 })

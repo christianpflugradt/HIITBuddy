@@ -5,12 +5,12 @@
   "type": "module",
   "description": "Framework-free HIIT circuit training companion.",
   "scripts": {
-    "audit:layout": "npm run build && node scripts/layout-audit.mjs",
+    "audit:layout": "npm run build && node scripts/browser-runner.mjs scripts/layout-audit.mjs",
     "build": "node scripts/build.mjs",
     "dev": "npm run build && node scripts/serve.mjs",
     "start": "node scripts/serve.mjs",
     "test": "npm run build && node --test",
-    "test:browser": "npm run build && node --test scripts/browser-verification.mjs"
+    "test:browser": "npm run build && node scripts/browser-runner.mjs --test --test-isolation=none scripts/browser-verification.mjs"
   },
   "devDependencies": {
     "playwright": "^1.65.1",

@@ -73,33 +73,11 @@
       }
     },
     {
-      "includes": ["scripts/layout-audit.mjs", "scripts/browser-verification.mjs"],
-      "linter": {
-        "rules": {
-          "style": {
-            // PORT is the static server's environment variable.
-            "useNamingConvention": {
-              "level": "info",
-              "options": {
-                "conventions": [
-                  {
-                    "selector": { "kind": "objectLiteralProperty" },
-                    "match": "PORT|(.*)",
-                    "formats": ["camelCase"]
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
       "includes": ["scripts/layout-audit.mjs"],
       "linter": {
         "rules": {
           "performance": {
-            // Server retries and interactions on the shared browser page run in order.
+            // Interactions on the shared browser page run in order.
             "noAwaitInLoops": "off"
           },
           "complexity": {

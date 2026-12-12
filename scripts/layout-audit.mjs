@@ -1,11 +1,8 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises'
-import { spawn } from 'node:child_process'
-import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 
-const port = 4173
-const rootUrl = `http://127.0.0.1:${port}`
+const rootUrl = `http://127.0.0.1:${process.env.PORT}`
 const artifactDir = new URL('../tmp/layout-audit/', import.meta.url)
 
 const { createDefaultConfig } = await import(
@@ -146,36 +143,11 @@ const cases = [
   },
 ]
 
-const waitForServer = async () => {
-  for (let attempt = 0; attempt < 40; attempt += 1) {
-    try {
-      const response = await fetch(rootUrl, { redirect: 'manual' })
+await rm(artifactDir, { recursive: true, force: true })
+await mkdir(artifactDir, { recursive: true })
 
-      if (response.ok) {
-        return
-      }
-    } catch {
-      // Retry until the server is ready.
-    }
-
-    await delay(250)
-  }
-
-  throw new Error('Layout audit server did not start in time.')
-}
-
-const server = spawn(process.execPath, ['scripts/serve.mjs'], {
-  cwd: new URL('..', import.meta.url),
-  env: { ...process.env, PORT: String(port) },
-  stdio: 'inherit',
-})
-
+const browser = await chromium.launch({ headless: true })
 try {
-  await rm(artifactDir, { recursive: true, force: true })
-  await mkdir(artifactDir, { recursive: true })
-  await waitForServer()
-
-  const browser = await chromium.launch({ headless: true })
   const page = await browser.newPage()
   const failures = []
   const report = []
@@ -318,8 +290,6 @@ try {
     new URL('report.json', artifactDir),
     JSON.stringify(report, null, 2),
   )
-  await browser.close()
-
   if (failures.length > 0) {
     throw new Error(
       `Layout audit failed:\n${failures.map((failure) => `- ${failure}`).join('\n')}`,
@@ -330,5 +300,5 @@ try {
     `Layout audit passed. Screenshots and report saved to ${artifactDir.pathname}`,
   )
 } finally {
-  server.kill('SIGTERM')
+  await browser.close()
 }

@@ -1,45 +1,19 @@
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
-import { once } from 'node:events'
-import { createInterface } from 'node:readline'
 import { after, before, test } from 'node:test'
 import { chromium } from 'playwright'
 
 import { createDefaultConfig } from '../dist/config/default-config.js'
 import { createShareUrl, readConfigFromUrl } from '../dist/domain/share-link.js'
 
-const port = 4174
-const origin = `http://127.0.0.1:${port}`
-let server
+const origin = `http://127.0.0.1:${process.env.PORT}`
 let browser
 
 before(async () => {
-  server = spawn(process.execPath, ['scripts/serve.mjs'], {
-    env: { ...process.env, PORT: String(port) },
-    stdio: ['ignore', 'pipe', 'inherit'],
-  })
-
-  const lines = createInterface({ input: server.stdout })
-  try {
-    const [ready] = await once(lines, 'line', {
-      signal: AbortSignal.timeout(10_000),
-    })
-    if (!ready.startsWith('HIITBuddy static server listening')) {
-      throw new Error(`Unexpected static server output: ${ready}`)
-    }
-  } finally {
-    lines.close()
-  }
-
   browser = await chromium.launch()
 })
 
 after(async () => {
-  try {
-    await browser?.close()
-  } finally {
-    server?.kill()
-  }
+  await browser?.close()
 })
 
 const openPage = async (t, options) => {
