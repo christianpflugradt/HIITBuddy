@@ -13,8 +13,8 @@
     "test:browser": "npm run build && node scripts/browser-runner.mjs --test --test-isolation=none scripts/browser-verification.mjs"
   },
   "devDependencies": {
-    "playwright": "^1.65.1",
-    "typescript": "^7.0.0"
+    "playwright": "1.65.2",
+    "typescript": "7.0.2"
   },
   "license": "Apache-2.0",
   "engines": {
