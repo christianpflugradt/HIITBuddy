@@ -1,5 +1,5 @@
 id = "node-tests"
-version = "1.1"
+version = "1.2"
 name = "Node tests"
 description = "The application builds and all Node tests pass"
 run_at = ["pre-push", "check"]
