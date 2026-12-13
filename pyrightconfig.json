@@ -1,6 +1,6 @@
 {
   "typeCheckingMode": "all",
   "executionEnvironments": [
-    { "root": ".please/checks/release-candidate" }
+    { "root": ".please/rules/checks/release-candidate" }
   ]
 }

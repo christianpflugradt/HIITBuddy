@@ -12,7 +12,7 @@ tests:
   - test/**/*.test.mjs
   - scripts/layout-audit.mjs
   - scripts/browser-verification.mjs
-  - .please/checks/**/test_*.py
+  - .please/rules/checks/**/test_*.py
   - .github/scripts/test_*.py
 docs:
   - README.md
