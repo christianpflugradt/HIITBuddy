@@ -28,6 +28,8 @@ mise run setup
 mise exec -- please sync --yes
 ```
 
+- `mise run setup` also installs the Chromium used by the browser tests into
+  `.tools/playwright/`, which Git ignores.
 - `mise exec -- npm run dev` builds and serves the current checkout.
   The manual server defaults to port 8080.
 - `mise exec -- npm run test:browser` runs the browser tests and

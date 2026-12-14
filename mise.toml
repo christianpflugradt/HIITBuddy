@@ -21,6 +21,9 @@ gh = "2.106.1"
 uv = "0.13.13"
 "aqua:boyter/scc" = "4.1.0"
 
+[env]
+PLAYWRIGHT_BROWSERS_PATH = "{{config_root}}/.tools/playwright"
+
 [tasks.format]
 description = "Format JavaScript, TypeScript, Python and shell sources"
 run = [
@@ -42,6 +45,9 @@ run = [
 ]
 
 [tasks.setup]
-description = "Fetch locked npm dependencies for CI and Git hooks"
-run = "npm ci --ignore-scripts"
+description = "Fetch locked npm dependencies and the Chromium used by the browser tests"
+run = [
+  "npm ci --ignore-scripts",
+  "npx playwright install chromium",
+]
 
