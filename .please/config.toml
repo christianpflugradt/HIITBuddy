@@ -60,6 +60,11 @@ git = "https://github.com/christianpflugradt/repository-catalog.git"
 path = "rulesets/typescript"
 ref = "e7a3bd9a7002e80d77d010813eceefe5a766979c"
 
+[[imports]]
+git = "https://github.com/christianpflugradt/repository-catalog.git"
+path = "rulesets/shell"
+ref = "e7a3bd9a7002e80d77d010813eceefe5a766979c"
+
 [[adapter_imports]]
 id = "gemini-flash-lite"
 git = "https://github.com/christianpflugradt/repository-catalog.git"
