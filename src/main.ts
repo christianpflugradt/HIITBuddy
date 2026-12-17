@@ -950,6 +950,86 @@ const updateSession = (nextSession: WorkoutSession) => {
   }
 }
 
+const resetToSetup = () => {
+  session = null
+  stopWorkoutLoop()
+  appMode = 'setup'
+  setupStepIndex = 0
+  statusMessage = ''
+  statusTone = 'neutral'
+  render()
+}
+
+const handleTimerStep = (target: HTMLElement) => {
+  const timerKey = target.dataset.timerKey as keyof TimerSettings
+  const step = Number.parseInt(target.dataset.step ?? '0', 10)
+  const meta = timerControlMeta[timerKey]
+
+  if (meta && Number.isFinite(step)) {
+    config = updateTimerSetting(config, timerKey, config.timer[timerKey] + step)
+    setStatus('')
+  }
+}
+
+const handleOpenExerciseDialog = () => {
+  pendingExerciseName = ''
+  selectedDialogIconId = AUTO_ICON_ID
+  iconSearchQuery = ''
+  render()
+  openDialog('exercise-dialog')
+}
+
+const handleActivatePerson = (target: HTMLElement) => {
+  if (getPersonCounts().active >= START_LIMITS.activePeople.max) {
+    setStatus(START_VALIDATION_MESSAGES.too_many_active_people, 'danger')
+  } else {
+    config = setPersonActive(config, target.dataset.personId ?? '', true)
+    setStatus('')
+  }
+}
+
+const handleOpenIconDialog = () => {
+  capturePendingExerciseName()
+  getDialog('exercise-dialog').close()
+  render()
+  openIconDialog()
+}
+
+const handleSelectIcon = (target: HTMLElement) => {
+  selectedDialogIconId = target.dataset.iconId ?? selectedDialogIconId
+  getDialog('icon-dialog').close()
+  render()
+  openDialog('exercise-dialog')
+}
+
+const handleSessionAction = (
+  action: string,
+  workoutSession: WorkoutSession,
+  target: HTMLElement,
+) => {
+  switch (action) {
+    case 'skip-exercise':
+      updateSession(skipCurrentExercise(workoutSession, performance.now()))
+      break
+    case 'skip-round':
+      updateSession(skipToRoundBreak(workoutSession, performance.now()))
+      break
+    case 'extend-phase':
+      updateSession(
+        extendCurrentPhase(
+          workoutSession,
+          Number.parseInt(target.dataset.seconds ?? '0', 10),
+        ),
+      )
+      break
+    case 'finish-workout':
+      updateSession(finishWorkout(workoutSession, performance.now()))
+      break
+    default:
+      break
+  }
+}
+
 const handleAction = (target: HTMLElement) => {
   const { action } = target.dataset
 
@@ -961,13 +1041,8 @@ const handleAction = (target: HTMLElement) => {
       handleStartWorkout()
       break
     case 'new-workout':
-      session = null
-      stopWorkoutLoop()
-      appMode = 'setup'
-      setupStepIndex = 0
-      statusMessage = ''
-      statusTone = 'neutral'
-      render()
+    case 'back-setup':
+      resetToSetup()
       break
     case 'open-person-dialog':
       openDialog('person-dialog')
@@ -980,39 +1055,18 @@ const handleAction = (target: HTMLElement) => {
       setupStepIndex = Math.min(setupSteps.length - 1, setupStepIndex + 1)
       setStatus('')
       break
-    case 'timer-step': {
-      const timerKey = target.dataset.timerKey as keyof TimerSettings
-      const step = Number.parseInt(target.dataset.step ?? '0', 10)
-      const meta = timerControlMeta[timerKey]
-
-      if (meta && Number.isFinite(step)) {
-        config = updateTimerSetting(
-          config,
-          timerKey,
-          config.timer[timerKey] + step,
-        )
-        setStatus('')
-      }
+    case 'timer-step':
+      handleTimerStep(target)
       break
-    }
     case 'open-exercise-dialog':
-      pendingExerciseName = ''
-      selectedDialogIconId = AUTO_ICON_ID
-      iconSearchQuery = ''
-      render()
-      openDialog('exercise-dialog')
+      handleOpenExerciseDialog()
       break
     case 'pool-person':
       config = setPersonActive(config, target.dataset.personId ?? '', false)
       setStatus('')
       break
     case 'activate-person':
-      if (getPersonCounts().active >= START_LIMITS.activePeople.max) {
-        setStatus(START_VALIDATION_MESSAGES.too_many_active_people, 'danger')
-      } else {
-        config = setPersonActive(config, target.dataset.personId ?? '', true)
-        setStatus('')
-      }
+      handleActivatePerson(target)
       break
     case 'remove-person':
       config = removePerson(config, target.dataset.personId ?? '')
@@ -1023,55 +1077,18 @@ const handleAction = (target: HTMLElement) => {
       setStatus('')
       break
     case 'open-icon-dialog':
-      capturePendingExerciseName()
-      getDialog('exercise-dialog').close()
-      render()
-      openIconDialog()
+      handleOpenIconDialog()
       break
     case 'close-icon-dialog':
       getDialog('icon-dialog').close()
       break
     case 'select-icon':
-      selectedDialogIconId = target.dataset.iconId ?? selectedDialogIconId
-      getDialog('icon-dialog').close()
-      render()
-      openDialog('exercise-dialog')
-      break
-    case 'skip-exercise':
-      if (session) {
-        updateSession(skipCurrentExercise(session, performance.now()))
-      }
-      break
-    case 'skip-round':
-      if (session) {
-        updateSession(skipToRoundBreak(session, performance.now()))
-      }
-      break
-    case 'extend-phase':
-      if (session) {
-        updateSession(
-          extendCurrentPhase(
-            session,
-            Number.parseInt(target.dataset.seconds ?? '0', 10),
-          ),
-        )
-      }
-      break
-    case 'finish-workout':
-      if (session) {
-        updateSession(finishWorkout(session, performance.now()))
-      }
-      break
-    case 'back-setup':
-      session = null
-      stopWorkoutLoop()
-      appMode = 'setup'
-      setupStepIndex = 0
-      statusMessage = ''
-      statusTone = 'neutral'
-      render()
+      handleSelectIcon(target)
       break
     default:
+      if (session && action) {
+        handleSessionAction(action, session, target)
+      }
       break
   }
 }
