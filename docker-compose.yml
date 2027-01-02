@@ -1,6 +1,6 @@
 services:
   hiitbuddy:
-    image: ghcr.io/christianpflugradt/hiitbuddy:latest
+    image: ghcr.io/christianpflugradt/hiitbuddy:latest@sha256:917fbafaaed512d5b01458c8829227a34e99a1e5ac345312744d2c0208880d76
     pull_policy: always
     ports:
       - "8080:8080"
